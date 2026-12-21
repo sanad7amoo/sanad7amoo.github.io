@@ -956,8 +956,10 @@ function validate(step){
   if(step===2){
     if(!S.lat||!S.lon){toast('حدد مكان المحل على الخريطة');return false;}
     if((S.address||'').trim().length<3){toast('اكتب العنوان أو علامة مميزة');$('[data-k="address"]').focus();return false;}
-    if(!S.zone){toast('اختار منطقة التوصيل');$('#zoneSel').focus();return false;}
-    if(S.delivery_by==='shop'&&(S.delivery_fee===''||isNaN(parseFloat(S.delivery_fee)))){toast('اكتب رسوم التوصيل');$('[data-k="delivery_fee"]').focus();return false;}
+    if(S.kind==='food'){
+      if(!S.zone){toast('اختار منطقة التوصيل');$('#zoneSel').focus();return false;}
+      if(S.delivery_by==='shop'&&(S.delivery_fee===''||isNaN(parseFloat(S.delivery_fee)))){toast('اكتب رسوم التوصيل');$('[data-k="delivery_fee"]').focus();return false;}
+    }
     return true;
   }
   if(step===3){
@@ -997,7 +999,7 @@ function submit(){
     zone_id:S.zone||null,zone_name:S.zoneName||null,
     delivery_by:S.delivery_by,delivery_fee:numOrNull(S.delivery_fee),min_order:numOrNull(S.min_order),
     prep_minutes:numOrNull(S.prep_minutes),
-    hours:S.hours,pay:S.pay,extras:S.extras,
+    hours:S.hours,pay:S.pay,extras:{},
     products:cleanProducts(),note:(S.note||'').trim(),
     category_id:S.cat,activity:S.catName||'',city_id:TAX.city?TAX.city.id:null,source:'web',
     category_ids:(S.multi&&S.cats&&S.cats.length)?S.cats.map(function(x){return x.id;}):null
@@ -1035,8 +1037,8 @@ function renderStep(){
   nb.disabled=false;
   nb.innerHTML=(S.step===6)?'ابعت الطلب <span class="ms">send</span>':'التالي <span class="ms">arrow_back</span>';
   if(S.step===0)renderActs();
-  if(S.step===1)renderExtras();
-  if(S.step===2){renderZones();setTimeout(initMap,80);}
+  if(S.step===1){var _ec=document.getElementById('extraCard');if(_ec)_ec.classList.add('hide');S.extras={};}
+  if(S.step===2){renderZones();setTimeout(initMap,80);var _food=(S.kind==='food');var _z=document.getElementById('zoneSel');var _zw=_z&&_z.closest?_z.closest('.f'):null;if(_zw)_zw.classList.toggle('hide',!_food);var _cs=document.querySelectorAll('#s2 .card');if(_cs&&_cs[1])_cs[1].classList.toggle('hide',!_food);}
   if(S.step===3)renderHours();
   if(S.step===4)syncPay();
   if(S.step===5)renderProducts();
