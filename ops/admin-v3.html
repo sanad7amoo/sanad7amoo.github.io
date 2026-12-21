@@ -1984,12 +1984,25 @@
         return '<button class="btn sm '+(a.status===s[0]?'primary':'soft')+'" data-appst="'+s[0]+'">'+s[1]+'</button>';
       }).join('')+'</div>'+
       '<div class="foot"><button class="btn soft" id="appClose">إغلاق</button>'+
+      '<button class="btn soft" id="appMove">انقل المنتجات</button>'+
       '<button class="btn primary" id="appMake">إنشاء محل من الطلب</button></div>';
     var sh=$('appSheet');
     sh.innerHTML=h;
     sh.setAttribute('data-id',a.id);
     $('appModal').classList.add('on');
     $('appClose').addEventListener('click',function(){ $('appModal').classList.remove('on'); });
+
+    if($('appMove')) $('appMove').addEventListener('click',function(){
+      if(!confirm('هيتنقل منيو الطلب ده كمنتجات في المحل (أقسام + أسعار + صور). تمام؟')) return;
+      var mb=$('appMove'); mb.disabled=true; mb.textContent='بينقل…';
+      rpc('api_admin_move_products',{p_app_id:a.id})
+        .then(function(r){
+          if(r&&r.ok){ toast('اتنقل '+num(r.moved)+' منتج ✓'); }
+          else { alert('مش اتنقل: '+((r&&r.error)||'الطلب مش مقبول أو مش متعمول له محل')); }
+          mb.disabled=false; mb.textContent='انقل المنتجات';
+        })
+        .catch(function(e){ alert(e.message||'مش قادر أنقل المنتجات'); mb.disabled=false; mb.textContent='انقل المنتجات'; });
+    });
     $('appMake').addEventListener('click',function(){
       if(!confirm('هيتعمل محل جديد في التطبيق من الطلب ده، وتتحوّل حالته لمقبول. تمام؟')) return;
       var b=$('appMake'); b.disabled=true; b.textContent='بيعمل…';
