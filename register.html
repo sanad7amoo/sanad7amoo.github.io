@@ -418,14 +418,13 @@ var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
 var ICON={1:'restaurant',2:'outdoor_grill',3:'local_cafe',4:'cake',5:'local_pharmacy',6:'shopping_cart',7:'storefront',8:'nutrition',
   9:'checkroom',10:'steps',11:'smartphone',12:'devices',13:'chair',14:'construction',15:'handyman',16:'build',17:'content_cut',
   18:'local_laundry_service',19:'medical_services',20:'science',21:'school',22:'directions_car',23:'account_balance',24:'menu_book',
-  28:'bakery_dining',29:'local_florist',30:'local_mall',31:'spa',32:'storefront',33:'inventory_2'};
+  28:'bakery_dining',29:'local_florist',30:'local_mall',31:'spa',32:'storefront',33:'inventory_2',49:'straighten'};
 var GROUP_ICON={'مطاعم وكافيهات':'restaurant','تسوق ومحلات':'shopping_bag','جمال وعناية شخصية':'spa','صحة وطب':'health_and_safety',
   'صيانة وحرفيين':'handyman','تعليم وتدريب':'school','خدمات ومكاتب':'local_laundry_service','سيارات ومواصلات':'directions_car','حكومي ومرافق':'account_balance'};
 
 var KIND={1:'food',2:'food',3:'food',4:'sweets',5:'pharmacy',6:'grocery',7:'grocery',8:'grocery',9:'fashion',10:'fashion',
   11:'electronics',12:'electronics',13:'home',14:'craft',15:'craft',16:'repair',17:'salon',18:'laundry',19:'clinic',20:'clinic',
   21:'edu',22:'cars',23:'gov',24:'books',28:'sweets',29:'shop',30:'shop',31:'salon',32:'shop',33:'shop'};
-var PREP_KINDS={food:1,sweets:1,grocery:1,pharmacy:1};
 var GROUP_KIND={'مطاعم وكافيهات':'food','تسوق ومحلات':'shop','جمال وعناية شخصية':'salon','صحة وطب':'clinic',
   'صيانة وحرفيين':'craft','تعليم وتدريب':'edu','خدمات ومكاتب':'laundry','سيارات ومواصلات':'cars','حكومي ومرافق':'gov'};
 
@@ -509,7 +508,7 @@ var S={
   step:0, cat:null, catName:'', sub:null, kind:'shop',
   shop_name:'', owner_name:'', phone:'', whatsapp:'', description:'', hours_note:'',
   logo:'', cover:'', address:'', lat:null, lon:null, zone:'', zoneName:'',
-  delivery_by:'office', delivery_fee:'', min_order:'', prep_minutes:'',
+  delivery_by:'office', delivery_fee:'', min_order:'', prep_minutes:'', needsPrep:false,
   hours:{}, socials:{instagram:'',facebook:'',tiktok:'',website:''},
   pay:{cash:true,instapay:false,instapay_handle:'',wallet:false,wallet_number:'',wallet_provider:''},
   extras:{}, products:[], note:'', code:null
@@ -622,7 +621,7 @@ var phoneT=null;
 function loadTax(){
   function safe(p){ return api(p).catch(function(){ return []; }); }
   return Promise.all([
-    safe('categories?select=id,name,icon,parent_id,group_id,sort_order&is_active=eq.true&order=sort_order.asc,id.asc'),
+    safe('categories?select=id,name,icon,parent_id,group_id,sort_order,needs_prep,activity_kind&is_active=eq.true&order=sort_order.asc,id.asc'),
     safe('category_groups?select=id,name,icon,sort_order&order=sort_order.asc'),
     safe('delivery_zones?select=id,name,fee,minutes,city_id&is_active=eq.true&order=sort_order.asc'),
     safe('ds_cities?select=id,name,slug,is_default&order=id.asc')
@@ -642,7 +641,7 @@ function kindOf(cat){
 }
 function syncPrep(){
   var w=document.getElementById('prepWrap'); if(!w) return;
-  var need=!!PREP_KINDS[S.kind];
+  var need=S.needsPrep===true;
   w.style.display=need?'':'none';
   if(!need&&S.prep_minutes!==''){ S.prep_minutes=''; saveSoon(); }
 }
@@ -1021,6 +1020,7 @@ document.addEventListener('click',function(ev){
     for(var i=0;i<TAX.cats.length;i++){if(String(TAX.cats[i].id)===String(id)){found=TAX.cats[i];break;}}
     S.cat=found?found.id:Number(id);
     S.catName=found?found.name:((FALLBACK.filter(function(f){return String(f[1])===String(id);})[0]||['',''])[0]);
+    S.needsPrep=!!(found&&found.needs_prep);
     var nk=found?kindOf(found):'shop';
     if(nk!==S.kind){S.kind=nk;S.extras={};}
     save();renderActs();syncPrep();
