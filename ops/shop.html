@@ -559,13 +559,23 @@
   }
   /* هل المحل محتاج وقت تحضير؟ (المطاعم آه — الملابس والخدمات لأ) */
   var prepInfo={needs_prep:true,prep_minutes:20};
+  function isAtelierName(n){ return String(n||'').indexOf('تيل')>=0; }
+  function atelierShop(){
+    return isAtelierName(state.catName)||isAtelierName(prepInfo&&prepInfo.category_name)||
+           isAtelierName(state.profile&&state.profile.category_name);
+  }
   function loadPrepInfo(){
     if(!state.token) return;
     rpc('api_shop_prep_info',{p_token:state.token}).then(function(r){
-      if(!r) return;
-      prepInfo=r;
+      if(r) prepInfo=r;
+      return rpc('api_shop_profile_get2',{p_token:state.token}).catch(function(){ return null; });
+    }).then(function(p){
+      if(p&&p.category_name) state.catName=p.category_name;
+      /* الأتيليه: منتجات بالأسعار والصور والمقاسات/الألوان — نوعه في اللوحة retail */
+      if(atelierShop()) prepInfo.activity_kind='retail';
       applyPanelMode();
-      if(state.tab==='ov') renderOv();
+      if(atelierShop()){ if(state.tab!=='products') applyTab('products',true); }
+      else if(state.tab==='ov') renderOv();
     }).catch(function(){});
   }
   $('loginForm').addEventListener('submit',function(ev){
@@ -1912,12 +1922,19 @@
 
   /* ================= أعمالي — معرض أعمال المحلات الخدمية ================= */
   function applyPanelMode(){
-    var service=(prepInfo&&prepInfo.activity_kind==='service');
+    var atl=atelierShop();
+    var service=(prepInfo&&prepInfo.activity_kind==='service')&&!atl;
     ['ov','orders','products','offers','money'].forEach(function(t){
       var b=document.querySelector('#tabs .tab[data-tab="'+t+'"]');
       if(b) b.classList.toggle('hide', service);
     });
     var w=$('tabWork'); if(w) w.classList.toggle('hide', !service);
+    if(atl){
+      ['orders','offers','money'].forEach(function(t){
+        var b=document.querySelector('#tabs .tab[data-tab="'+t+'"]'); if(b) b.classList.add('hide');
+      });
+      if(['work','orders','offers','money'].indexOf(state.tab)>=0){ applyTab('products',true); }
+    }
     if(service && ['ov','orders','products','offers','money'].indexOf(state.tab)>=0){ applyTab('work',true); }
   }
   function renderWork(){
