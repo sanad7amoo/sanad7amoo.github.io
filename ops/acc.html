@@ -59,7 +59,7 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(-
 <div class="card">
   <div class="hd">
     <div class="mk"><span class="ms">storefront</span></div>
-    <div><b>حساب لوحة المحل</b><small>سند · دليل سمسطا</small></div>
+    <div><b>حساب لوحة المحل</b><small>سند معاك في سمسطا</small></div>
   </div>
   <div class="bd" id="bd">
     <div class="skel"></div><div class="skel" style="margin-top:10px"></div><div class="skel" style="margin-top:10px;height:50px"></div>
@@ -96,7 +96,7 @@ fetch(SB.url+'/rest/v1/rpc/api_shop_cred_redeem',{method:'POST',
      '<div class="pwerr" id="pwErr"></div>'+
      '<button class="btn" id="setPw"><span class="ms" style="font-size:19px">key</span> احفظ وادخل لوحة المحل</button>'+
      '<div class="note"><span class="ms">info</span><div>اللينك ده بيشتغل <b>مرة واحدة</b>. بنحفظ كلمة السر مشفّرة ومحدش يقدر يشوفها — لو نسيتها استخدم «نسيت كلمة السر» في صفحة دخول لوحة المحل.</div></div>'+
-     '<div class="foot">سند · دليل سمسطا</div>';
+     '<div class="foot">سند معاك في سمسطا</div>';
 
    bd.addEventListener('click',function(e){
      var b=e.target.closest('[data-copy]'); if(!b)return;
@@ -120,7 +120,7 @@ fetch(SB.url+'/rest/v1/rpc/api_shop_cred_redeem',{method:'POST',
         bd.innerHTML='<div class="ok"><div class="tick"><span class="ms">check</span></div><h2>تمام — حسابك جاهز</h2>'+
           '<p>كلمة السر اتحفظت. دخل بلوحة المحل بالرقم <b dir="ltr">'+esc(d.phone)+'</b> وبكلمة السر اللي اخترتها.</p></div>'+
           '<a class="btn" href="/ops/shop.html"><span class="ms" style="font-size:19px">login</span> ادخل لوحة المحل</a>'+
-          '<div class="foot">سند · دليل سمسطا</div>';
+          '<div class="foot">سند معاك في سمسطا</div>';
       })
       .catch(function(err){ er.textContent=(err&&err.message)||'مش قادر أحفظ، جرب تاني'; btn.disabled=false; btn.innerHTML='احفظ وادخل لوحة المحل'; });
    });
