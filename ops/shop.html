@@ -987,12 +987,14 @@
       .then(function(r){
         state.prods=(r&&r.rows)||[];
         if(!state.prods.length){
+          var noFilters=!q && !cat && act==='all';
+          var emptyAll=noFilters || ((r&&typeof r.total==='number')?r.total===0:false);
           var wa='https://wa.me/201125778772?text='+encodeURIComponent('أهلاً، أنا محتاج مساعدة في إضافة منتجات محلي «'+(state.name||'')+'» على سند.');
-          L.innerHTML='<div class="empty">مفيش منتجات بالفلتر ده</div>'+
-            '<div style="text-align:center;padding:4px 0 18px">'+
-            '<a class="btn or" href="'+wa+'" target="_blank" rel="noopener">محتاج مساعدة في إضافة المنتجات؟</a>'+
-            '<div style="font-size:12px;color:#61708C;margin-top:8px">ابعت المنيو أو صور المنتجات على واتساب وإحنا نضيفهم لك.</div>'+
-            '</div>';
+          L.innerHTML='<div class="empty">'+(noFilters?'لسه مضفتش منتجات':'مفيش منتجات بالفلتر ده')+'</div>'+
+            (emptyAll?('<div style="text-align:center;padding:4px 0 18px">'+
+              '<a class="btn or" href="'+wa+'" target="_blank" rel="noopener">محتاج مساعدة في إضافة المنتجات؟</a>'+
+              '<div style="font-size:12px;color:#61708C;margin-top:8px">ابعت المنيو أو صور المنتجات على واتساب وإحنا نضيفهم لك.</div>'+
+              '</div>'):'');
           return;
         }
         L.innerHTML='<table class="dtbl"><thead><tr><th class="hide-sm"></th><th>المنتج</th><th class="hide-sm">القسم</th>'+
