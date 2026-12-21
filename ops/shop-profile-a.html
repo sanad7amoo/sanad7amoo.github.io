@@ -238,7 +238,7 @@ if (SHOP.rating > 0) {
   var stars = "";
   for (var i = 1; i <= 5; i++) stars += '<svg class="' + (i <= full ? '' : 'off') + '" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg>';
   $("rstars").innerHTML = stars;
-  $("rnote").textContent = "من عملاء دليل سمسطا";
+  $("rnote").textContent = "من عملاء سند";
 }
 
 /* products */
@@ -261,7 +261,7 @@ if (!SHOP.facebook) hidden.push("فيسبوك");
 if (!SHOP.instagram) hidden.push("إنستجرام");
 if (!SHOP.tiktok) hidden.push("تيك توك");
 if (SHOP.lat == null) hidden.push("الاتجاهات");
-$("foot").textContent = "معاينة تصميم — بيانات حقيقية من دليل سمسطا (دار القمر). " +
+$("foot").textContent = "معاينة تصميم — بيانات حقيقية من سند (دار القمر). " +
   (hidden.length ? "أزرار مخفية لأن الحقول فاضية في الداتا: " + hidden.join("، ") + ". " : "") +
   "افتح الصفحة بـ ?demo=1 عشان تشوف شكلها لما الحقول تتملى.";
 
