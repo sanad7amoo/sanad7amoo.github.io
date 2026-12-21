@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نسيت كلمة السر — لوحة المحل</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--orange:#F5822A;--bg:#F2F5FB;--ink:#0E1A33;--muted:#61708C;--line:#E4EAF4;--green:#1FA463;--red:#E5484D}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-size:22px;line-height:1;direction:ltr;
+  display:inline-block;-webkit-font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 500}
+.card{width:100%;max-width:420px;background:#fff;border-radius:20px;box-shadow:0 22px 50px rgba(14,26,51,.14);overflow:hidden}
+.hd{background:linear-gradient(160deg,#1B3A6B,#14224A 60%,#0E1A3C);color:#fff;padding:18px;display:flex;align-items:center;gap:11px}
+.hd .mk{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,var(--orange),#D96A15);display:flex;align-items:center;justify-content:center}
+.hd .mk .ms{color:#fff;font-size:22px}
+.hd b{display:block;font-size:16px;font-weight:800}
+.hd small{display:block;font-size:11.5px;color:#A9BBDE;margin-top:2px}
+.bd{padding:18px}
+p.lead{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.8}
+.field{background:#F7FAFF;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+.field .lb{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:6px;display:block}
+.field input{width:100%;border:0;background:transparent;font-size:16px;font-weight:700;color:var(--navy);outline:none;font-family:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;border:0;
+  background:linear-gradient(150deg,var(--orange),#DE6C15);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:6px}
+.btn:disabled{opacity:.6}
+.back{display:block;text-align:center;margin-top:12px;font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:700}
+.msg{margin-top:12px;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.7;display:none}
+.msg.on{display:block}
+.msg.ok{background:#E9F8F0;border:1px solid #C8EBD8;color:#116B45}
+.msg.bad{background:#FDECEC;border:1px solid #F6CFCF;color:#A3262B}
+.foot{text-align:center;font-size:11px;color:#93A0B8;margin-top:14px}
+</style>
+</head><body>
+<div class="card">
+  <div class="hd">
+    <div class="mk"><span class="ms">lock_reset</span></div>
+    <div><b>نسيت كلمة السر</b><small>لوحة المحل · سند</small></div>
+  </div>
+  <div class="bd">
+    <p class="lead">اكتب رقم الموبايل اللي بتدخل بيه لوحة محلك. هنبعت للإدارة لينك خاص لمرة واحدة، وهيوصلك، وتختار منه كلمة سر جديدة.</p>
+    <div class="field"><span class="lb">رقم الموبايل</span>
+      <input id="ph" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"></div>
+    <button class="btn" id="go"><span class="ms" style="font-size:19px">send</span> ابعت طلب الاستعادة</button>
+    <div class="msg" id="msg"></div>
+    <a class="back" href="/ops/shop.html">رجوع لصفحة الدخول</a>
+    <div class="foot">سند · دليل سمسطا</div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var SB={url:'https://gqpaeycopasvkyqziivt.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k'};
+var msg=document.getElementById('msg');
+function show(kind,text){msg.className='msg on '+kind;msg.textContent=text;}
+function digits(v){return String(v||'').replace(/[^0-9]/g,'');}
+document.getElementById('go').addEventListener('click',function(){
+  var ph=digits(document.getElementById('ph').value);
+  if(ph.length===12&&ph.indexOf('20')===0)ph='0'+ph.slice(2);
+  if(!/^01[0-9]{9}$/.test(ph)){show('bad','اكتب رقم موبايل صحيح (11 رقم يبدأ ب 01)');return;}
+  var b=this;b.disabled=true;b.textContent='بيبعت…';
+  fetch(SB.url+'/rest/v1/rpc/api_shop_reset_request',{method:'POST',
+    headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},
+    body:JSON.stringify({p_phone:ph})})
+   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('HTTP '+r.status));return j;});})
+   .then(function(d){
+     if(d&&d.limited){show('bad','في طلبات كتير على الرقم ده دلوقتي. جرب بعد شوية أو كلم الإدارة.');}
+     else{show('ok','لو الرقم ده لمحل مسجل عندنا، الإدارة هتوصلك لينك على واتساب تختار منه كلمة سر جديدة. اللينك صالح 7 أيام.');}
+     b.disabled=false;b.textContent='ابعت طلب الاستعادة';
+   })
+   .catch(function(e){show('bad',(e&&e.message)||'مش قادر أبعت الطلب، جرب تاني');b.disabled=false;b.textContent='ابعت طلب الاستعادة';});
+});
+})();
+</script>
+</body></html>
