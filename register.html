@@ -1073,7 +1073,7 @@ document.addEventListener('click',function(ev){
       var nm=found?found.name:((FALLBACK.filter(function(f){return String(f[1])===String(id);})[0]||['',''])[0]);
       var at=(S.cats||[]).map(function(x){return String(x.id);}).indexOf(String(id));
       if(at>=0){ S.cats.splice(at,1); } else { S.cats.push({id:found?found.id:Number(id),name:nm}); }
-      applyCats(); return;
+      S.catParent=null; applyCats(); return;
     }
     var kids=found?kidsOf(found.id):[];
     if(kids.length&&String(S.catParent||'')!==String(found.id)){
