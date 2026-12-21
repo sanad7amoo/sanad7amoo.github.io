@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#14224A">
-<title>لوحة المحل — سند</title>
+<title>لوحة المحل — دليل سمسطا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -260,6 +260,15 @@
   .pairrow .ord{margin-inline-start:auto;display:flex;gap:4px;align-items:center}
   .pairrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
   .opsub{font-size:12px;color:#61708C;margin:2px 0 8px}
+  /* ---------- شرائح المقاسات والماركات ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+  .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#F8FAFF;color:#3B4A66;
+    font-size:13px;font-weight:800;cursor:pointer;user-select:none;line-height:1}
+  .chip.on{background:linear-gradient(150deg,var(--orange),#DE6C15);color:#fff;border-color:transparent;
+    box-shadow:0 6px 14px rgba(245,130,42,.25)}
+  .chip .x{margin-inline-start:6px;opacity:.8;font-weight:900}
+  .chipadd{display:flex;gap:6px}
+  .chipadd .inp{flex:1}
 
 </style>
 </head>
@@ -268,10 +277,9 @@
   <form class="login" id="loginForm">
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></div>
     <h1>لوحة المحل</h1>
-    <p>سند معاك في سمسطا · لوحة تحكم المحلات</p>
+    <p>دليل سمسطا · لوحة تحكم المحلات</p>
     <div class="fld"><label for="lPhone">الموبايل</label><input class="inp" id="lPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label for="lPass">كلمة السر</label><input class="inp" id="lPass" type="password" autocomplete="current-password" placeholder="••••"></div>
-    <div style="text-align:left;margin:-4px 0 12px"><a href="/ops/reset.html" style="font-size:12.5px;font-weight:800;color:#F5822A;text-decoration:none">نسيت كلمة السر؟</a></div>
+    <div class="fld"><label for="lPass">PIN</label><input class="inp" id="lPass" type="password" inputmode="numeric" placeholder="••••"></div>
     <button class="btn or w" id="loginBtn" type="submit">دخول</button>
     <div class="err" id="loginErr"></div>
   </form>
@@ -349,6 +357,20 @@
         <span id="pmUp" class="muted" style="font-size:12px"></span>
       </div>
     </div>
+    <div class="fld" id="pmSizesWrap"><label>المقاسات المتاحة (اختياري)</label>
+      <div class="chips" id="pmSizes"></div>
+      <div class="chipadd"><input class="inp" id="pmSizeNew" placeholder="مقاس تاني (مثال: 42)"><button class="btn soft sm" id="pmSizeAdd" type="button">+</button></div>
+      <div class="opsub" style="margin-top:6px">دوس على المقاسات المتوفرة — بتظهر للعميل كشرائح يختار منها.</div>
+    </div>
+    <div class="fld" id="pmUnitsWrap"><label>الوحدة (اختياري)</label>
+      <div class="chips" id="pmUnits"></div>
+      <div class="chipadd"><input class="inp" id="pmUnitNew" placeholder="وحدة تانية (مثال: نص كيلو)"><button class="btn soft sm" id="pmUnitAdd" type="button">+</button></div>
+    </div>
+    <div class="fld" id="pmBrandsWrap"><label>الماركات (اختياري)</label>
+      <div class="chips" id="pmBrands"></div>
+      <div class="chipadd"><input class="inp" id="pmBrandNew" placeholder="ماركة (مثال: نايك)"><button class="btn soft sm" id="pmBrandAdd" type="button">+</button></div>
+    </div>
+    <div class="opsub" id="pmFoodHint" style="display:none">المنتجات في المطاعم بتتظبط من زرار «الخيارات» في قائمة المنتجات (اختيارات سريعة وإضافات).</div>
     <div class="grid2"><div class="fld"><label>الحالة</label><select class="inp" id="pmActive"><option value="1">متاح</option><option value="0">مخفي</option></select></div>
       <div class="fld"><label>المخزون</label><select class="inp" id="pmSold"><option value="0">متاح</option><option value="1">خلص</option></select></div></div>
     <div class="err" id="pmErr"></div>
@@ -493,11 +515,22 @@
     setDuty(sh.open_state!=='closed');
     applyTab(tabFromHash()||'ov',true);
     startPoll();
+    loadPrepInfo();
+  }
+  /* هل المحل محتاج وقت تحضير؟ (المطاعم آه — الملابس والخدمات لأ) */
+  var prepInfo={needs_prep:true,prep_minutes:20};
+  function loadPrepInfo(){
+    if(!state.token) return;
+    rpc('api_shop_prep_info',{p_token:state.token}).then(function(r){
+      if(!r) return;
+      prepInfo=r;
+      if(state.tab==='ov') renderOv();
+    }).catch(function(){});
   }
   $('loginForm').addEventListener('submit',function(ev){
     ev.preventDefault();
     var ph=($('lPhone').value||'').trim(), pw=($('lPass').value||'').trim();
-    if(!ph||!pw){ $('loginErr').textContent='اكتب الموبايل وكلمة السر'; return; }
+    if(!ph||!pw){ $('loginErr').textContent='اكتب الموبايل والـPIN'; return; }
     $('loginBtn').disabled=true; $('loginErr').textContent='';
     rpc('api_login',{p_phone:ph,p_password:pw}).then(function(r){
       if(!r||!r.token) throw new Error((r&&r.error)||'بيانات الدخول غلط');
@@ -652,7 +685,7 @@
         var el=$('ovShort'), cp=$('ovCopy'), op=$('ovOpen');
         if(!el) return;
         if(!c){ el.textContent='مش متاح'; return; }
-        var url='https://dalilsamasta.github.io/s/'+c;
+        var url=location.origin+'/s/'+c;
         el.textContent=url;
         if(op) op.setAttribute('href',url);
         if(cp){ cp.disabled=false; cp.addEventListener('click',function(){ copyTxt(url,cp); }); }
@@ -680,7 +713,7 @@
         $('ovHours').innerHTML=(hh&&hh.auto)?'<span class="pill on">تلقائي</span>':'<span class="pill off">يدوي</span>';
         box.innerHTML='<div class="kv"><span>دلوقتي</span><b>'+((hh&&hh.effective)==='open'?'فاتح':'قافل')+' · '+esc((hh&&hh.time)||'')+'</b></div>'+
           '<div class="kv"><span>مواعيد النهاردة</span><b>'+(day&&day.open?(esc(day.open)+' — '+esc(day.close)):'مفيش مواعيد محددة')+'</b></div>'+
-          '<div class="kv"><span>وقت التحضير</span><b>'+num(sh.prep_minutes||20)+' دقيقة</b></div>'+
+          (prepInfo.needs_prep?'<div class="kv"><span>وقت التحضير</span><b>'+num(sh.prep_minutes||20)+' دقيقة</b></div>':'<div class="kv"><span>وقت التحضير</span><b>مش مطلوب</b></div>')+
           '<div class="kv"><span>الحد الأدنى للطلب</span><b>'+egp((state.ov&&state.ov.min_order)||0)+'</b></div>';
       }).catch(function(){});
       rpc('api_shop_notifications',{p_token:state.token,p_limit:60}).then(function(rows){
@@ -842,7 +875,7 @@
         '<div><span>التوصيل</span><b>'+egp(o.delivery_fee)+'</b></div>'+
         '<div class="big"><span>الإجمالي</span><b>'+egp(o.total)+'</b></div></div>';
       if(pay&&pay.payment_ref) h+='<div class="kv"><span>الدفع</span><b>'+esc(pay.payment_status||'')+' · '+esc(pay.payment_ref)+'</b></div>';
-      if(s7==='new'||s7==='accepted'){
+      if((s7==='new'||s7==='accepted') && prepInfo.needs_prep){
         h+='<div class="fld" style="margin-top:8px"><label>وقت التحضير (دقيقة)</label>'+
            '<input class="inp" id="omPrep" type="number" min="5" step="5" value="'+prepDef+'"></div>';
       }
@@ -923,17 +956,25 @@
     }).catch(function(){});
   }
   function openCat(id){
-    var c=id?(state.cats.filter(function(x){ return x.id===id; })[0]||{}):{};
+    var c=id?(state.cats.filter(function(x){ return x.id===id; })[0]||{}):{ };
     $('ctId').value=c.id||''; $('ctName').value=c.name||''; $('ctSort').value=(c.sort_order||0);
     $('ctTitle').textContent=id?'تعديل قسم':'قسم جديد'; $('ctErr').textContent='';
     $('catModal').classList.add('on');
+    setTimeout(function(){ try{ $('ctName').focus(); }catch(e){} },120);
   }
+  /* Enter في خانة اسم القسم = حفظ (عشان ميحصلش لبس على الموبايل) */
+  if($('ctName')) $('ctName').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('ctSave').click(); } });
   $('ctSave').addEventListener('click',function(){
     var body={p_token:state.token,p_id:$('ctId').value||null,p_name:($('ctName').value||'').trim(),
       p_sort:Number($('ctSort').value||0),p_is_active:true};
     if(!body.p_name){ $('ctErr').textContent='اكتب اسم القسم'; return; }
     $('ctSave').disabled=true;
-    rpc('api_shop_product_cat_save',body).then(function(){ toast('اتحفظ القسم'); $('catModal').classList.remove('on'); renderProducts(); })
+    rpc('api_shop_product_cat_save',body).then(function(){
+      toast('اتحفظ القسم'); $('catModal').classList.remove('on');
+      if($('ctId')) $('ctId').value='';
+      renderProducts();
+      setTimeout(function(){ var s=$('pmCat'); if(s&&state.cats.length) s.value=state.cats[state.cats.length-1].id; },900);
+    })
       .catch(function(e){ $('ctErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
       .then(function(){ $('ctSave').disabled=false; });
   });
@@ -945,14 +986,28 @@
     rpc('api_shop_products_v2',{p_token:state.token,p_q:q||null,p_cat:cat||null,p_active:act,p_limit:200,p_offset:0})
       .then(function(r){
         state.prods=(r&&r.rows)||[];
-        if(!state.prods.length){ L.innerHTML='<div class="empty">مفيش منتجات بالفلتر ده</div>'; return; }
+        if(!state.prods.length){
+          var noFilters=!q && !cat && act==='all';
+          var emptyAll=noFilters || ((r&&typeof r.total==='number')?r.total===0:false);
+          var wa='https://wa.me/201125778772?text='+encodeURIComponent('أهلاً، أنا محتاج مساعدة في إضافة منتجات محلي «'+(state.name||'')+'» على سند.');
+          L.innerHTML='<div class="empty">'+(noFilters?'لسه مضفتش منتجات':'مفيش منتجات بالفلتر ده')+'</div>'+
+            (emptyAll?('<div style="text-align:center;padding:4px 0 18px">'+
+              '<a class="btn or" href="'+wa+'" target="_blank" rel="noopener">محتاج مساعدة في إضافة المنتجات؟</a>'+
+              '<div style="font-size:12px;color:#61708C;margin-top:8px">ابعت المنيو أو صور المنتجات على واتساب وإحنا نضيفهم لك.</div>'+
+              '</div>'):'');
+          return;
+        }
         L.innerHTML='<table class="dtbl"><thead><tr><th class="hide-sm"></th><th>المنتج</th><th class="hide-sm">القسم</th>'+
           '<th>السعر</th><th>الحالة</th><th></th></tr></thead><tbody>'+
           state.prods.map(function(p){
             var price=egp(p.price)+(p.compare_price?(' <s style="color:#8A98B3;font-size:12px">'+egp(p.compare_price)+'</s>'):'');
             var st=p.sold_out?'<span class="pill warn">خلص</span>':(p.is_active?'<span class="pill on">متاح</span>':'<span class="pill off">مخفي</span>');
             return '<tr><td class="hide-sm">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover">':'<div style="width:44px;height:44px;border-radius:10px;background:#EEF3FC"></div>')+'</td>'+
-              '<td><b>'+esc(p.name)+'</b>'+(p.description?'<div style="color:#8A98B3;font-size:11.5px">'+esc(p.description).slice(0,60)+'</div>':'')+'</td>'+
+              '<td><b>'+esc(p.name)+'</b>'+(p.description?'<div style="color:#8A98B3;font-size:11.5px">'+esc(p.description).slice(0,60)+'</div>':'')+
+                (((p.sizes&&p.sizes.length)||(p.brands&&p.brands.length)||(p.units&&p.units.length))?'<div style="color:#F5822A;font-size:11px;font-weight:700">'+
+                  (p.sizes&&p.sizes.length?'مقاسات: '+esc(p.sizes.join(' · '))+' ':'')+
+                  (p.units&&p.units.length?'وحدات: '+esc(p.units.join(' · '))+' ':'')+
+                  (p.brands&&p.brands.length?'ماركات: '+esc(p.brands.join(' · ')):'')+'</div>':'')+'</td>'+
               '<td class="hide-sm">'+esc(p.category_name||'—')+'</td>'+
               '<td class="num">'+price+'</td><td>'+st+'</td>'+
               '<td style="white-space:nowrap"><button class="btn soft sm" data-pedt="'+esc(p.id)+'">تعديل</button> '+
@@ -1007,10 +1062,91 @@
     $('pmDesc').value=p.description||''; $('pmImg').value=p.image_url||'';
     $('pmActive').value=(p.is_active===false?'0':'1'); $('pmSold').value=(p.sold_out?'1':'0');
     if($('pmCat')) $('pmCat').value=p.category_id||'';
+    chips.sizes=(p.sizes||[]).slice(); chips.brands=(p.brands||[]).slice(); chips.units=(p.units||[]).slice();
+    if($('pmSizeNew')) $('pmSizeNew').value=''; if($('pmBrandNew')) $('pmBrandNew').value=''; if($('pmUnitNew')) $('pmUnitNew').value='';
+    applyActivityFields();
+    renderChips();
     $('pmUp').textContent=''; if($('pmFile')) $('pmFile').value='';
     $('pmTitle').textContent=id?'تعديل منتج':'منتج جديد'; $('pmErr').textContent='';
     $('prodModal').classList.add('on');
   }
+
+  /* ---------- شرائح المقاسات والماركات والوحدات ---------- */
+  var SIZE_PRESETS=['XS','S','M','L','XL','2XL','3XL'];
+  var UNIT_PRESETS=['قطعة','كيلو','نص كيلو','ربع كيلو','علبة','كرتونة'];
+  var chips={sizes:[],brands:[],units:[]};
+  /* الحقول بتختلف حسب نشاط المحل */
+  function applyActivityFields(){
+    var k=(prepInfo&&prepInfo.activity_kind)||'retail';
+    var showSizes=true;   /* المقاسات والماركات لكل أنواع المحلات */
+    var showBrands=true;
+    var showUnits=(k==='market'||k==='pharmacy'||k==='retail'||k==='clothing');
+    var w;
+    w=$('pmSizesWrap'); if(w) w.style.display=showSizes?'':'none';
+    w=$('pmUnitsWrap'); if(w) w.style.display=showUnits?'':'none';
+    w=$('pmBrandsWrap'); if(w) w.style.display=showBrands?'':'none';
+    w=$('pmFoodHint'); if(w) w.style.display=(k==='food'||k==='service')?'':'none';
+  }
+  function renderChips(){
+    var box=$('pmSizes');
+    if(box){
+      var all=SIZE_PRESETS.slice();
+      chips.sizes.forEach(function(s){ if(all.indexOf(s)<0) all.push(s); });
+      box.innerHTML=all.map(function(s){
+        return '<span class="chip'+(chips.sizes.indexOf(s)>=0?' on':'')+'" data-size="'+esc(s)+'">'+esc(s)+'</span>';
+      }).join('');
+      [].forEach.call(box.querySelectorAll('[data-size]'),function(c){
+        c.addEventListener('click',function(){
+          var s=c.getAttribute('data-size'), i=chips.sizes.indexOf(s);
+          if(i>=0) chips.sizes.splice(i,1); else chips.sizes.push(s);
+          renderChips();
+        });
+      });
+    }
+    var ub=$('pmUnits');
+    if(ub){
+      var allu=UNIT_PRESETS.slice();
+      chips.units.forEach(function(u){ if(allu.indexOf(u)<0) allu.push(u); });
+      ub.innerHTML=allu.map(function(u){
+        return '<span class="chip'+(chips.units.indexOf(u)>=0?' on':'')+'" data-unit="'+esc(u)+'">'+esc(u)+'</span>';
+      }).join('');
+      [].forEach.call(ub.querySelectorAll('[data-unit]'),function(c){
+        c.addEventListener('click',function(){
+          var u=c.getAttribute('data-unit'), i=chips.units.indexOf(u);
+          if(i>=0) chips.units.splice(i,1); else chips.units.push(u);
+          renderChips();
+        });
+      });
+    }
+    var bb=$('pmBrands');
+    if(bb){
+      bb.innerHTML=chips.brands.length?chips.brands.map(function(b){
+        return '<span class="chip on" data-brand="'+esc(b)+'">'+esc(b)+'<span class="x">×</span></span>';
+      }).join(''):'<span class="muted" style="font-size:12px">مفيش ماركات — اكتب ماركة تحت وضيفها</span>';
+      [].forEach.call(bb.querySelectorAll('[data-brand]'),function(c){
+        c.addEventListener('click',function(){
+          var b=c.getAttribute('data-brand'), i=chips.brands.indexOf(b);
+          if(i>=0) chips.brands.splice(i,1);
+          renderChips();
+        });
+      });
+    }
+  }
+  function addChip(kind){
+    var inp=kind==='size'?$('pmSizeNew'):(kind==='unit'?$('pmUnitNew'):$('pmBrandNew'));
+    if(!inp) return;
+    var v=(inp.value||'').trim(); if(!v) return;
+    var arr=kind==='size'?chips.sizes:(kind==='unit'?chips.units:chips.brands);
+    if(arr.indexOf(v)<0) arr.push(v);
+    inp.value='';
+    renderChips();
+  }
+  if($('pmSizeAdd')) $('pmSizeAdd').addEventListener('click',function(){ addChip('size'); });
+  if($('pmUnitAdd')) $('pmUnitAdd').addEventListener('click',function(){ addChip('unit'); });
+  if($('pmBrandAdd')) $('pmBrandAdd').addEventListener('click',function(){ addChip('brand'); });
+  if($('pmSizeNew')) $('pmSizeNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('size'); } });
+  if($('pmUnitNew')) $('pmUnitNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('unit'); } });
+  if($('pmBrandNew')) $('pmBrandNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('brand'); } });
   function uploadImage(file,cb){
     var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
     var path='shop/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
@@ -1038,7 +1174,11 @@
     if(!body.p_name){ $('pmErr').textContent='اكتب اسم المنتج'; return; }
     if(!(body.p_price>0)){ $('pmErr').textContent='اكتب سعر أكبر من صفر'; return; }
     $('pmSave').disabled=true;
-    rpc('api_shop_product_save2',body).then(function(){ toast('اتحفظ المنتج'); $('prodModal').classList.remove('on'); renderProducts(); })
+    rpc('api_shop_product_save2',body).then(function(r){
+      var nid=(r&&r.id)||body.p_id;
+      if(!nid) throw new Error('مش قادر أحفظ المنتج');
+      return rpc('api_shop_product_chips_save',{p_token:state.token,p_id:nid,p_sizes:chips.sizes,p_brands:chips.brands,p_units:chips.units});
+    }).then(function(){ toast('اتحفظ المنتج'); $('prodModal').classList.remove('on'); renderProducts(); })
       .catch(function(e){ $('pmErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
       .then(function(){ $('pmSave').disabled=false; });
   });
@@ -1156,7 +1296,9 @@
       h+='<div class="grid2"><div class="fld"><label>اللوجو (رابط)</label><input class="inp" id="pfImg" dir="ltr" value="'+esc(d.image_url||'')+'"></div>'+
         '<div class="fld"><label>الغلاف (رابط)</label><input class="inp" id="pfCover" dir="ltr" value="'+esc(d.cover_url||'')+'"></div></div>';
       h+='<div class="grid2"><div class="fld"><label>الحد الأدنى للطلب (ج)</label><input class="inp" id="pfMin" type="number" min="0" step="1" value="'+num(d.min_order)+'"></div>'+
-        '<div class="fld"><label>وقت التحضير (دقيقة)</label><input class="inp" id="pfPrep" type="number" min="0" step="5" value="'+num(d.prep_minutes)+'"></div></div>';
+        (prepInfo.needs_prep
+          ? '<div class="fld"><label>وقت التحضير (دقيقة)</label><input class="inp" id="pfPrep" type="number" min="0" step="5" value="'+num(d.prep_minutes)+'"></div>'
+          : '<div class="fld"><label>وقت التحضير</label><div class="inp" style="background:#F1F4FA;color:#61708C">مش مطلوب لنوع المحل ده</div></div>')+'</div>';
       h+='<div class="grid2"><div class="fld"><label>التصنيف</label><select class="inp" id="pfCat">'+
         (d.categories||[]).map(function(c){ return '<option value="'+esc(c.id)+'"'+(String(c.id)===String(d.category_id)?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+
         '</select></div><div class="fld"><label>المنطقة</label><select class="inp" id="pfArea">'+
@@ -1172,7 +1314,7 @@
           p_opening_hours:($('pfHoursText')?$('pfHoursText').value:null)||null,
           p_image_url:($('pfImg').value||'').trim()||null,p_cover_url:($('pfCover').value||'').trim()||null,
           p_category_id:Number($('pfCat').value)||null,p_area_id:Number($('pfArea').value)||null,
-          p_min_order:Number($('pfMin').value||0),p_prep_minutes:Number($('pfPrep').value||20)})
+          p_min_order:Number($('pfMin').value||0),p_prep_minutes:(prepInfo.needs_prep&&$('pfPrep')?Number($('pfPrep').value||20):0)})
           .then(function(){ toast('اتحفظت بيانات المحل'); state.name=($('pfName').value||'').trim();
             $('brandName').textContent=state.name; })
           .catch(function(e){ $('pfErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
