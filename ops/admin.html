@@ -912,7 +912,7 @@
   // إرسال الإشعارات للموبايل عن طريق push-fcm — متوقف لحد ما يتأكد إن الإرسال شغال.
   var PUSH_FCM_LIVE=true;
   var BUCKET='business-images';
-  var state={token:null,name:'',tab:'home',shops:[],ads:[],tax:null,editShop:null,editAd:null,shopId:null};
+  var state={token:null,name:'',tab:'home',shops:[],ads:[],tax:null,editShop:null,editAd:null,shopId:null,codes:{}};
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -1528,11 +1528,14 @@
   function loadShops(){
     $('vShops').innerHTML='<div class="empty">بيحمّل…</div>';
     Promise.all([rpc('api_admin_shops',{p_city:cityState.cur,p_token:state.token}), state.tax?Promise.resolve(state.tax):rpc('api_admin_taxonomy',{p_token:state.token,p_city:cityState.cur}),
-                 rpc('api_admin_shop_accounts',{p_token:state.token}).catch(function(){ return []; })])
+                 rpc('api_admin_shop_accounts',{p_token:state.token}).catch(function(){ return []; }),
+                 rpc('api_admin_short_codes',{p_token:state.token}).catch(function(){ return []; })])
     .then(function(res){
       state.shops=res[0]||[]; state.tax=res[1]||{categories:[],areas:[]};
       state.acc={};
       (res[2]||[]).forEach(function(a){ if(a&&a.business_id) state.acc[a.business_id]=a; });
+      state.codes={};
+      (res[3]||[]).forEach(function(c){ if(c&&c.id) state.codes[c.id]=c.short_code; });
       renderShops();
     }).catch(function(e){ $('vShops').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
@@ -1563,6 +1566,9 @@
         '<div class="grow"><div class="nm">'+esc(s.name)+'</div>'+
           '<div class="meta">'+esc(s.category_name||'بدون قسم')+' · '+esc(s.area_name||'بدون منطقة')+' · '+num(s.products)+' منتج</div>'+
           '<div class="meta">'+esc(s.phone||'')+'</div>'+
+          '<div class="meta">'+(state.codes[s.id]
+            ? '<span dir="ltr" style="font-weight:700">dalilsamasta.github.io/s/'+esc(state.codes[s.id])+'</span> <a href="#" data-scopy="'+esc(state.codes[s.id])+'" style="color:#2F6BFF;font-weight:800">نسخ اللينك</a>'
+            : '<span class="soc-none">مفيش لينك قصير</span>')+'</div>'+
           '<div class="meta">'+socLine(s)+'</div>'+
           '<div class="meta">'+(acc
             ? '<span class="acc-on">دخول المحل: '+esc(acc.phone)+'</span>'+(acc.is_active?'':' · <span class="acc-off">موقوف</span>')
@@ -1585,6 +1591,8 @@
     var e1=ev.target.closest('[data-sed]'); if(e1){ openShop(e1.getAttribute('data-sed')); return; }
     var e2=ev.target.closest('[data-sprod]'); if(e2){ openProducts(e2.getAttribute('data-sprod')); return; }
     var e5=ev.target.closest('[data-sacc]'); if(e5){ openAccount(e5.getAttribute('data-sacc')); return; }
+    var e6=ev.target.closest('[data-scopy]');
+    if(e6){ ev.preventDefault(); copyText('https://dalilsamasta.github.io/s/'+e6.getAttribute('data-scopy'), e6); return; }
     var e3=ev.target.closest('[data-stog]');
     if(e3){
       var id=e3.getAttribute('data-stog');

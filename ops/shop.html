@@ -454,6 +454,14 @@
         return r.json(); });
   }
   function fail(e){ toast((e&&e.message)||'حصلت مشكلة'); }
+  function copyTxt(txt,btn){
+    var old=btn?btn.textContent:'';
+    function ok(){ if(btn){ btn.textContent='اتنسخ ✓'; setTimeout(function(){ btn.textContent=old; },1400); } else toast('اتنسخ اللينك'); }
+    function fb(){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); var d=false; try{ d=document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); if(d) ok(); else toast('مش قادر أنسخ'); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(fb); } else fb();
+  }
 
   var ST7={new:'جديد',accepted:'مقبول',preparing:'بيتحضّر',ready:'جاهز',picked_up:'اتاخد من المحل',on_way:'في الطريق',delivered:'اتسلّم',rejected:'مرفوض',cancelled:'ملغي'};
   var ST_ALIAS={in_progress:'preparing',done:'delivered',canceled:'cancelled'};
@@ -630,7 +638,24 @@
           '<div class="kv"><span>حالة المحل</span><b>'+(sh.open_state==='closed'?'قافل':'فاتح')+' · '+esc(sh.opening_hours||'—')+'</b></div>'+
         '</div></div></div>';
       h+='<div class="panel"><div class="ph"><h3>آخر الطلبات</h3><span class="tot" id="ovOrdTot"></span></div><div class="tblwrap" id="ovOrdList"></div></div>';
+      h+='<div class="panel"><div class="ph"><h3>لينك المحل</h3><span class="tot">لينك قصير للمشاركة</span></div><div class="pb">'+
+        '<div class="kv"><span>اللينك</span><b id="ovShort" dir="ltr" style="word-break:break-all">…</b></div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+        '<button class="btn or sm" id="ovCopy" disabled>انسخ اللينك</button>'+
+        '<a class="btn soft sm" id="ovOpen" target="_blank" rel="noopener" href="#">افتح الصفحة</a>'+
+        '</div><div style="font-size:12px;color:#61708C;margin-top:8px">ده اللينك اللي يتبعت للعملاء — بيفتح صفحة المحل على الموقع.</div>'+
+        '</div></div>';
       v.innerHTML=h;
+      rpc('api_shop_short_code',{p_token:state.token}).then(function(r){
+        var c=(r&&r.short_code)||'';
+        var el=$('ovShort'), cp=$('ovCopy'), op=$('ovOpen');
+        if(!el) return;
+        if(!c){ el.textContent='مش متاح'; return; }
+        var url='https://dalilsamasta.github.io/s/'+c;
+        el.textContent=url;
+        if(op) op.setAttribute('href',url);
+        if(cp){ cp.disabled=false; cp.addEventListener('click',function(){ copyTxt(url,cp); }); }
+      }).catch(function(){});
       [].forEach.call(v.querySelectorAll('[data-go]'),function(card){
         card.addEventListener('click',function(){
           var g=card.getAttribute('data-go');
