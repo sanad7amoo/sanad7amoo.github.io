@@ -66,7 +66,7 @@ function orderCard(o) {
     document.getElementById('os').textContent = list.length ? `${AR(list.length)} طلب` : 'مفيش طلبات لسه';
     body.innerHTML = list.length
       ? `<div class="list">${list.map(orderCard).join('')}</div>`
-      : `<div class="gate"><b>لسه معملتش طلب</b><p>اطلب من أي محل في دليل سمسطا، وطلبك هيتابع من هنا</p><a href="explore.html">اتفرج على المحلات</a></div>`;
+      : `<div class="gate"><b>لسه معملتش طلب</b><p>اطلب من أي محل في سند، وطلبك هيتابع من هنا</p><a href="explore.html">اتفرج على المحلات</a></div>`;
   } catch (e) {
     document.getElementById('os').textContent = '';
     body.innerHTML = '<div class="gate"><p>مش قادرين نجيب الطلبات دلوقتي.</p></div>';
