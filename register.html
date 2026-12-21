@@ -251,7 +251,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
       </div>
       <div class="grid2">
         <div class="f"><label class="lbl">اسم صاحب المحل</label><input class="inp" data-k="owner_name" maxlength="40" placeholder="اسمك"></div>
-        <div class="f"><label class="lbl">رقم الموبايل</label><input class="inp" data-k="phone" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"></div>
+        <div class="f"><label class="lbl">رقم الموبايل</label><input class="inp" data-k="phone" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"><div class="err" id="phoneErr"></div></div>
       </div>
       <div class="f">
         <label class="lbl">واتساب <span class="opt">(لو غير الموبايل)</span></label>
@@ -526,6 +526,96 @@ var saveT=null;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,350);}
 function load(){try{var r=localStorage.getItem(KEY);if(!r)return;var o=JSON.parse(r);if(o&&typeof o==='object'){for(var k in o){if(o[k]!==null&&o[k]!==undefined)S[k]=o[k];}}}catch(e){}}
 function api(path){return fetch(SB.url+'/rest/v1/'+path,{headers:{apikey:SB.key,Authorization:'Bearer '+SB.key}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+
+/* ---------- device + status ---------- */
+function deviceId(){
+  var k='sanad_device';
+  try{ var v=localStorage.getItem(k);
+    if(!v){ v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem(k,v); }
+    return v;
+  }catch(e){ return ''; }
+}
+var DEVICE=deviceId();
+function arNum(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
+function statusFetch(){
+  if(!DEVICE) return Promise.resolve(null);
+  return fetch(SB.url+'/rest/v1/rpc/api_shop_app_status',{method:'POST',
+    headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},
+    body:JSON.stringify({p_device:DEVICE})})
+    .then(function(r){return r.json();}).catch(function(){return null;});
+}
+function showStatus(st){
+  S.step=7; save();
+  var el=document.getElementById('s7');
+  var accepted=st&&st.status==='accepted', rejected=st&&st.status==='rejected';
+  var code=st&&st.code?st.code:'';
+  var h='';
+  if(accepted){
+    h+='<div class="done"><div class="tick"><span class="ms">check</span></div>'+
+      '<h2>تمت الموافقة على محلك</h2>'+
+      '<p>محلك <b>'+esc(st.business_name||st.shop_name||'')+'</b> بقى ظاهر في تطبيق سند.</p>'+
+      (code?'<div class="code">'+esc(code)+'</div>':'')+
+      '<div style="text-align:left;background:#F7FAFF;border:1px solid #E4EAF4;border-radius:14px;padding:12px 14px;margin:6px 0 12px">'+
+        '<div style="font-size:11.5px;color:#61708C;font-weight:700">اسم المستخدم (رقم الموبايل)</div>'+
+        '<div style="font-size:16px;font-weight:800;color:#14224A;direction:ltr;text-align:right">'+esc(st.username||st.phone||'')+'</div>'+
+        '<div style="font-size:11.5px;color:#61708C;margin-top:8px;line-height:1.6">كلمة السر اللي اخترتها وقت تفعيل الحساب. لو مش فاكرها استخدم «نسيت كلمة السر» في صفحة الدخول.</div>'+
+      '</div>'+
+      '<div class="acts">'+
+        (st.cred_url?'<a class="btn or w" href="'+esc(st.cred_url)+'"><span class="ms">key</span> تفعيل الحساب واختيار كلمة السر</a>':'')+
+        '<a class="btn w" href="'+esc(st.panel_url||'/ops/shop.html')+'"><span class="ms">storefront</span> انتقال لمحلك</a>'+
+        '<button class="btn soft w" id="statusRefresh"><span class="ms">refresh</span> تحديث الحالة</button>'+
+      '</div>'+
+      '<p style="margin-top:14px;font-size:12px">من لوحة محلك تضيف المنتجات والأقسام والصور والمقاسات.</p></div>';
+  } else if(rejected){
+    h+='<div class="done"><div class="tick" style="background:linear-gradient(150deg,#F27D7D,#D64545);box-shadow:0 16px 34px rgba(214,69,69,.3)"><span class="ms">close</span></div>'+
+      '<h2>الطلب مرفوض</h2>'+
+      '<p>مقدرناش نقبل طلب محلك <b>'+esc(st.shop_name||'')+'</b>.</p>'+
+      (code?'<div class="code">'+esc(code)+'</div>':'')+
+      '<div class="acts"><a class="btn wa w" id="doneWa" href="#" target="_blank" rel="noopener"><span class="ms">chat</span> كلمنا على واتساب</a></div>'+
+      '<p style="margin-top:14px;font-size:12px">كلمنا ونعرف السبب ونظبطه معاك.</p></div>';
+  } else {
+    h+='<div class="done"><div class="tick" style="background:linear-gradient(150deg,#FFB168,#F5822A);box-shadow:0 16px 34px rgba(245,130,42,.3)"><span class="ms">hourglass_top</span></div>'+
+      '<h2>طلبك تحت المراجعة</h2>'+
+      '<p>وصلنا طلب تسجيل محل <b>'+esc(st&&st.shop_name?st.shop_name:(S.shop_name||'محلك'))+'</b>، وفريق سند بيراجعه دلوقتي وهنتواصل معاك على <b dir="ltr">'+esc(st&&st.phone?st.phone:normPhone(S.phone))+'</b>.</p>'+
+      '<p>لما يتم إضافة المحل هتلاقي هنا الموافقة وبيانات الدخول وزر «انتقال لمحلك».</p>'+
+      (code?'<div class="code">'+esc(code)+'</div>':'')+
+      '<div class="acts">'+
+        '<button class="btn or w" id="statusRefresh"><span class="ms">refresh</span> تحديث الحالة</button>'+
+        '<a class="btn wa w" id="doneWa" href="#" target="_blank" rel="noopener"><span class="ms">chat</span> كلمنا على واتساب</a>'+
+      '</div>'+
+      '<p style="margin-top:14px;font-size:12px">تقدر تقفل الصفحة وترجع تفتحها في أي وقت من نفس الجهاز — هتلاقي حالة طلبك.</p></div>';
+  }
+  el.innerHTML=h;
+  var wa=document.getElementById('doneWa');
+  if(wa){
+    var msg='مرحباً سند، بعت طلب تسجيل محل من الموقع.\nرقم الطلب: '+(code||'')+'\nاسم المحل: '+((st&&st.shop_name)||S.shop_name||'')+'\nالنشاط: '+((st&&st.activity)||S.catName||'');
+    wa.href='https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(msg);
+  }
+  var rf=document.getElementById('statusRefresh');
+  if(rf) rf.addEventListener('click',function(){
+    rf.disabled=true; rf.innerHTML='بيتحدّث…';
+    statusFetch().then(function(st2){ if(st2&&st2.found) showStatus(st2); else showStatus(st); });
+  });
+  renderStep();
+}
+function checkPhone(){
+  var el=document.querySelector('[data-k="phone"]'); var er=document.getElementById('phoneErr');
+  if(!el||!er) return;
+  var ph=normPhone(el.value);
+  if(ph.length<11){ er.textContent=''; window.__phoneBad=false; return; }
+  if(!/^01[0-9]{9}$/.test(ph)){ er.textContent='رقم غير صحيح — 11 رقم يبدأ ب 01'; window.__phoneBad=true; return; }
+  fetch(SB.url+'/rest/v1/rpc/api_shop_phone_check',{method:'POST',
+    headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},
+    body:JSON.stringify({p_phone:ph})})
+   .then(function(r){return r.json();})
+   .then(function(d){
+     if(d&&d.used){
+       er.textContent='الرقم ده مستخدم قبل كده'+(d.kind==='shop'?' (محل مسجل عندنا)':(d.kind==='application'?' (فيه طلب مقدم بالرقم ده)':''));
+       window.__phoneBad=true;
+     } else { er.textContent=''; window.__phoneBad=false; }
+   }).catch(function(){});
+}
+var phoneT=null;
 
 /* ---------- taxonomy ---------- */
 function loadTax(){
@@ -816,6 +906,7 @@ function validate(step){
     if((S.shop_name||'').trim().length<2){toast('اكتب اسم المحل');$('[data-k="shop_name"]').focus();return false;}
     if((S.owner_name||'').trim().length<2){toast('اكتب اسم صاحب المحل');$('[data-k="owner_name"]').focus();return false;}
     if(!/^01[0-9]{9}$/.test(normPhone(S.phone))){toast('رقم الموبايل لازم 11 رقم يبدأ ب 01');$('[data-k="phone"]').focus();return false;}
+    if(window.__phoneBad){toast('الرقم ده مستخدم قبل كده — غيّره');$('[data-k="phone"]').focus();return false;}
     return true;
   }
   if(step===2){
@@ -855,7 +946,7 @@ function submit(){
   var btn=$('#nextBtn');btn.disabled=true;btn.innerHTML='بنبعت…';
   var zSel=$('#zoneSel');
   var payload={
-    shop_name:(S.shop_name||'').trim(),owner_name:(S.owner_name||'').trim(),
+    shop_name:(S.shop_name||'').trim(),owner_name:(S.owner_name||'').trim(),device_id:DEVICE,
     phone:normPhone(S.phone),whatsapp:S.whatsapp?normPhone(S.whatsapp):'',
     description:(S.description||'').trim(),logo_url:S.logo||null,cover_url:S.cover||null,
     address:(S.address||'').trim(),lat:S.lat,lon:S.lon,
@@ -879,14 +970,9 @@ function submit(){
   });
 }
 function done(code){
-  S.step=7;save();
-  $('#doneCode').textContent=code||'—';
-  $('#doneName').textContent=(S.owner_name||'صاحب المحل').split(' ')[0];
-  $('#donePhone').textContent=normPhone(S.phone);
-  var msg='مرحباً سند، بعت طلب تسجيل محل من الموقع.\nرقم الطلب: '+(code||'')+'\nاسم المحل: '+(S.shop_name||'')+'\nالنشاط: '+(S.catName||'');
-  $('#doneWa').href='https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(msg);
-  renderStep();
+  showStatus({found:true,status:'new',code:code,shop_name:S.shop_name,activity:S.catName,phone:normPhone(S.phone)});
 }
+
 
 /* ---------- navigation ---------- */
 function syncPay(){
@@ -989,6 +1075,7 @@ function onInput(ev){
     if(el.getAttribute('data-bool'))setPath(S,k,el.checked);else setPath(S,k,el.value);
     saveSoon();
     if(k.indexOf('pay.')===0)syncPay();
+    if(k==='phone'){ clearTimeout(phoneT); phoneT=setTimeout(checkPhone,600); }
     return;
   }
   if(el.hasAttribute&&el.hasAttribute('data-x')){
@@ -1061,7 +1148,11 @@ function boot(){
   renderActs();
   paintUp('logo');paintUp('cover');
   syncDby();
-  if(S.code){done(S.code);}else{renderStep();}
+  renderStep();
+  statusFetch().then(function(st){
+    if(st&&st.found){ showStatus(st); }
+    else if(S.code){ showStatus({found:true,status:'new',code:S.code,shop_name:S.shop_name,activity:S.catName,phone:normPhone(S.phone)}); }
+  });
   loadTax().then(function(){
     try{ renderActs();renderZones(); }catch(e){ window.__renderErr=String(e&&e.stack||e); }
     if(S.step===2){initMap();}
