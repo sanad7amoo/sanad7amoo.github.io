@@ -776,5 +776,47 @@
 })();
 
 </script>
+
+<style>
+.pw-wrap{position:relative;display:block}
+.pw-wrap .pw-eye{position:absolute;top:50%;transform:translateY(-50%);left:8px;border:0;background:#EEF3FC;color:#132144;
+  width:34px;height:34px;border-radius:10px;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pw-wrap input{padding-left:48px !important}
+#fpLink{display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:800;color:#F5822A;text-decoration:none}
+#fpLink span{color:#61708C;font-weight:700}
+</style>
+<script>
+(function(){
+  function eye(inp){
+    if(!inp || inp.getAttribute('data-eye')==='1') return;
+    inp.setAttribute('data-eye','1');
+    var wrap=document.createElement('div'); wrap.className='pw-wrap';
+    if(inp.parentNode){ inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp); }
+    var b=document.createElement('button'); b.type='button'; b.className='pw-eye';
+    b.setAttribute('aria-label','إظهار كلمة السر'); b.textContent='👁';
+    b.addEventListener('click',function(){
+      var show=inp.type==='password';
+      inp.type=show?'text':'password';
+      b.textContent=show?'🙈':'👁';
+      b.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');
+    });
+    wrap.appendChild(b);
+  }
+  function scan(){ try{ [].forEach.call(document.querySelectorAll('input[type=password]'), eye); }catch(e){} }
+  function fpLink(){
+    if(document.getElementById('fpLink')) return;
+    var lb=document.getElementById('loginBtn')||document.getElementById('login');
+    if(!lb || !lb.parentNode) return;
+    var a=document.createElement('a'); a.id='fpLink'; a.target='_blank'; a.rel='noopener';
+    a.href='https://wa.me/201125778772?text='+encodeURIComponent('السلام عليكم، محتاج أعيّن كلمة سر جديدة للوحة المحل على سند.');
+    a.innerHTML='نسيت كلمة السر؟ كلّم إدارة سند على واتساب <span>· 01125778772</span>';
+    lb.parentNode.insertBefore(a, lb.nextSibling);
+  }
+  function boot(){ scan(); fpLink(); }
+  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+  setTimeout(boot,600); setTimeout(boot,1800);
+  try{ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+})();
+</script>
 </body>
 </html>
