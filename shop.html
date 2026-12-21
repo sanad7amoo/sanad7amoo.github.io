@@ -187,7 +187,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     var c=(p.get('c')||p.get('code')||'').trim().toLowerCase();
     return /^[a-z0-9]{3,12}$/.test(c)?c:'';
   }
-  var SHORT_BASE='https://dalilsamasta.github.io/s/';
+  var SHORT_BASE=location.origin+'/s/';
   var SHORT_URL='';
   /* رقم جهاز العميل: التطبيق بيفتح الصفحة بـ ?device=UUID، وبنحفظه عشان يفضل موجود
      لو العميل اتنقل بين الصفحات. لو مفيش باراميتر بنستخدم المحفوظ، ولو مفيش حاجة يبقى null. */

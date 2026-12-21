@@ -67,7 +67,7 @@ public class TrackScreen {
     // ===== إعدادات ثابتة =====
     private static final String SB  = "https://gqpaeycopasvkyqziivt.supabase.co";
     private static final String KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k";
-    private static final String MAP_BASE = "https://dalilsamasta.github.io/ops/map-driver.html";
+    private static final String MAP_BASE = "https://sanad7amoo.github.io/ops/map-driver.html";
     private static final int    POLL_MS  = 5000;
 
     private static final int NAVY   = Color.parseColor("#14224A");

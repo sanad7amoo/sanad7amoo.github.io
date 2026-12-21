@@ -8,4 +8,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /preview/
 
-Sitemap: https://dalilsamasta.github.io/sitemap.xml
+Sitemap: https://sanad7amoo.github.io/sitemap.xml

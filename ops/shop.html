@@ -651,7 +651,7 @@
         var el=$('ovShort'), cp=$('ovCopy'), op=$('ovOpen');
         if(!el) return;
         if(!c){ el.textContent='مش متاح'; return; }
-        var url='https://dalilsamasta.github.io/s/'+c;
+        var url=location.origin+'/s/'+c;
         el.textContent=url;
         if(op) op.setAttribute('href',url);
         if(cp){ cp.disabled=false; cp.addEventListener('click',function(){ copyTxt(url,cp); }); }
