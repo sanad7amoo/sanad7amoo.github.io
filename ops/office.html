@@ -1173,9 +1173,9 @@
       '<div class="err" id="opErr"></div><button class="btn or w" id="opSave">حفظ البيانات</button>'+
       '</div></div>'+
       '<div class="panel"><div class="ph"><h3>تغيير الـPIN</h3></div><div class="pb">'+
-      '<div class="fld"><label>الـPIN الحالي</label><input class="inp" id="opOld" type="password" inputmode="numeric"></div>'+
-      '<div class="grid2"><div class="fld"><label>الـPIN الجديد</label><input class="inp" id="opNew" type="password" inputmode="numeric"></div>'+
-      '<div class="fld"><label>تأكيد</label><input class="inp" id="opNew2" type="password" inputmode="numeric"></div></div>'+
+      '<div class="fld"><label>الـPIN الحالي</label><input class="inp" id="opOld" type="password" inputmode="text" autocomplete="current-password"></div>'+
+      '<div class="grid2"><div class="fld"><label>الـPIN الجديد</label><input class="inp" id="opNew" type="password" inputmode="text" autocomplete="new-password"></div>'+
+      '<div class="fld"><label>تأكيد</label><input class="inp" id="opNew2" type="password" inputmode="text" autocomplete="new-password"></div></div>'+
       '<div class="err" id="opErr2"></div><button class="btn or w" id="opPin">حفظ الـPIN</button></div></div>';
     $('opSave').addEventListener('click',function(){
       var b=$('opSave'); b.disabled=true;
