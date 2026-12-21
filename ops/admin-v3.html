@@ -578,11 +578,11 @@
 </div>
 
 <!-- ===== modals ===== -->
-<div class="modal" id="shopModal"><div class="modal" id="appModal">
+<div class="modal" id="appModal">
   <div class="sheet" id="appSheet"></div>
 </div>
 
-
+<div class="modal" id="shopModal">
   <div class="sheet">
     <h3 id="shopTitle">محل جديد</h3>
     <p class="sub">بيانات المحل زي ما تظهر في التطبيق</p>
@@ -1215,7 +1215,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','apps','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
