@@ -81,7 +81,7 @@ Deno.serve(async (req)=>{
   try {
     payload = await req.json();
   } catch (_) {}
-  const title = String(payload.title ?? "دليل سمسطا");
+  const title = String(payload.title ?? "سند");
   const body = String(payload.body ?? "");
   const url = payload.url ? String(payload.url) : "";
   const onlyDevice = payload.device_id ? String(payload.device_id) : "";
