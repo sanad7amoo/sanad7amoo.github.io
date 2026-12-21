@@ -181,6 +181,14 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     var id=p.get('id')||p.get('business_id')||'';
     return /^[0-9a-fA-F-]{20,40}$/.test(id)?id:'';
   }
+  /* اللينك القصير: /s/<code> بيوصل هنا بـ ?c=<code>، وبندوّر على المحل بالـ short_code */
+  function getCode(){
+    var p=new URLSearchParams(location.search);
+    var c=(p.get('c')||p.get('code')||'').trim().toLowerCase();
+    return /^[a-z0-9]{3,12}$/.test(c)?c:'';
+  }
+  var SHORT_BASE='https://dalilsamasta.github.io/s/';
+  var SHORT_URL='';
   /* رقم جهاز العميل: التطبيق بيفتح الصفحة بـ ?device=UUID، وبنحفظه عشان يفضل موجود
      لو العميل اتنقل بين الصفحات. لو مفيش باراميتر بنستخدم المحفوظ، ولو مفيش حاجة يبقى null. */
   var DEVICE_KEY='dalil_device_id';
@@ -345,7 +353,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
   }
 
   function share(b){
-    var url=location.href, title=b?b.name:'دليل سمسطا';
+    var url=SHORT_URL||location.href, title=b?b.name:'دليل سمسطا';
     if(navigator.share){ navigator.share({title:title,text:title,url:url}).catch(function(){}); return; }
     var t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select();
     try{ document.execCommand('copy'); }catch(e){}
@@ -354,13 +362,24 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     btn.style.background='rgba(37,211,102,.25)'; setTimeout(function(){ btn.style.background=''; },900);
   }
 
-  var id=getId();
-  if(!id){ notFound('اللينك ناقص رقم المحل. جرّب تفتحه من زرار المشاركة جوه دليل سمسطا.'); }
-  else{
-    get('/rest/v1/businesses?select=id,name,description,phone,whatsapp,address,lat,lon,rating,image_url,opening_hours,views_count,category_id,is_verified,facebook,instagram,tiktok,website,has_delivery,open_state&id=eq.'+encodeURIComponent(id)+'&status=eq.published&limit=1')
+  var id=getId(), code=getCode();
+  if(!id && code){
+    get('/rest/v1/businesses?select=id&short_code=eq.'+encodeURIComponent(code)+'&status=eq.published&limit=1')
+      .then(function(rows){
+        if(!rows||!rows.length){ notFound('اللينك ده مش معروف. جرّب تفتحه من زرار المشاركة جوه سند.'); return; }
+        loadShop(rows[0].id);
+      })
+      .catch(function(){ notFound('مش قادرين نفتح اللينك دلوقتي. جرّب تاني بعد شوية.'); });
+  }
+  else if(!id){ notFound('اللينك ناقص رقم المحل. جرّب تفتحه من زرار المشاركة جوه سند.'); }
+  else { loadShop(id); }
+
+  function loadShop(id){
+    get('/rest/v1/businesses?select=id,name,description,phone,whatsapp,address,lat,lon,rating,image_url,opening_hours,views_count,category_id,is_verified,facebook,instagram,tiktok,website,has_delivery,open_state,short_code&id=eq.'+encodeURIComponent(id)+'&status=eq.published&limit=1')
       .then(function(rows){
         if(!rows||!rows.length){ notFound('يمكن المحل لسه مش منشور أو اللينك قديم.'); return null; }
         var b=rows[0];
+        if(b.short_code) SHORT_URL=SHORT_BASE+b.short_code;
         document.title=b.name+' — دليل سمسطا';
         return Promise.all([
           b.category_id?get('/rest/v1/categories?select=name&id=eq.'+b.category_id).catch(function(){return [];}):Promise.resolve([]),
