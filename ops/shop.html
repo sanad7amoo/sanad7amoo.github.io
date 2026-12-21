@@ -1886,7 +1886,8 @@
     var b=$('wkSave'); b.disabled=true; $('wkErr').textContent='';
     rpc('api_shop_showcase_save',body)
       .then(function(){ toast('اتحفظ العمل'); $('workModal').classList.remove('on'); loadWork(); })
-      .catch(function(e){ $('wkErr').textContent=(e&&e.message)||'مش قادر أحفظ'; b.disabled=false; });
+      .catch(function(e){ $('wkErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ b.disabled=false; });
   });
   if($('wkFile')) $('wkFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; if(!f) return;
