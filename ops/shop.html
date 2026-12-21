@@ -1078,9 +1078,9 @@
   /* الحقول بتختلف حسب نشاط المحل */
   function applyActivityFields(){
     var k=(prepInfo&&prepInfo.activity_kind)||'retail';
-    var showSizes=true;   /* المقاسات والماركات لكل أنواع المحلات */
-    var showBrands=true;
-    var showUnits=(k==='market'||k==='pharmacy'||k==='retail'||k==='clothing');
+    var showSizes=(k==='clothing');
+    var showUnits=(k==='market'||k==='pharmacy'||k==='retail');
+    var showBrands=(k!=='service'&&k!=='food');
     var w;
     w=$('pmSizesWrap'); if(w) w.style.display=showSizes?'':'none';
     w=$('pmUnitsWrap'); if(w) w.style.display=showUnits?'':'none';
