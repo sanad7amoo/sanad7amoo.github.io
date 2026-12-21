@@ -1110,8 +1110,8 @@
   function applyActivityFields(){
     var k=(prepInfo&&prepInfo.activity_kind)||'retail';
     var showSizes=(k==='clothing');
-    var showUnits=(k==='market'||k==='pharmacy'||k==='retail');
-    var showBrands=(k!=='service'&&k!=='food');
+    var showBrands=(k==='clothing');
+    var showUnits=false;
     var w;
     w=$('pmSizesWrap'); if(w) w.style.display=showSizes?'':'none';
     w=$('pmUnitsWrap'); if(w) w.style.display=showUnits?'':'none';
@@ -1831,8 +1831,12 @@
     v.innerHTML='<div class="phead"><h2>أعمالي</h2><div class="sp">'+
       '<button class="btn or sm" id="wkAdd">+ عمل جديد</button>'+
       '<button class="btn soft sm" id="wkRefresh">تحديث</button></div></div>'+
+      '<div class="panel"><div class="ph"><h3>الحجز على واتساب</h3><span class="tot" id="wkPhone"></span></div>'+
+      '<div class="pb"><div class="opsub" style="margin:0">العملاء بيشوفوا أعمالك ويحجزوا معاك على واتساب — نوع النشاط ده مفيهوش أوردرات ولا توصيل ولا فلوس.</div></div></div>'+
       '<div class="panel"><div class="ph"><h3>معرض الأعمال</h3><span class="tot" id="wkTot"></span></div>'+
       '<div class="pb" id="wkList"><div class="skel"></div></div></div>';
+    var sh=(state.ov&&state.ov.shop)||{};
+    if($('wkPhone')) $('wkPhone').textContent=(sh.whatsapp||sh.phone||'');
     $('wkAdd').addEventListener('click',function(){ openWork(null); });
     $('wkRefresh').addEventListener('click',renderWork);
     loadWork();
