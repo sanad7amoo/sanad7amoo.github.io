@@ -529,11 +529,12 @@ function api(path){return fetch(SB.url+'/rest/v1/'+path,{headers:{apikey:SB.key,
 
 /* ---------- taxonomy ---------- */
 function loadTax(){
+  function safe(p){ return api(p).catch(function(){ return []; }); }
   return Promise.all([
-    api('categories?select=id,name,icon,parent_id,group_id,sort_order&is_active=eq.true&order=sort_order.asc,id.asc'),
-    api('category_groups?select=id,name,icon,sort_order&order=sort_order.asc'),
-    api('delivery_zones?select=id,name,fee,minutes,city_id&is_active=eq.true&order=sort_order.asc'),
-    api('ds_cities?select=id,name,slug,is_default&order=id.asc')
+    safe('categories?select=id,name,icon,parent_id,group_id,sort_order&is_active=eq.true&order=sort_order.asc,id.asc'),
+    safe('category_groups?select=id,name,icon,sort_order&order=sort_order.asc'),
+    safe('delivery_zones?select=id,name,fee,minutes,city_id&is_active=eq.true&order=sort_order.asc'),
+    safe('ds_cities?select=id,name,slug,is_default&order=id.asc')
   ]).then(function(r){
     TAX.cats=r[0]||[];TAX.groups=r[1]||[];TAX.zones=r[2]||[];
     var cs=r[3]||[];for(var i=0;i<cs.length;i++){if(cs[i].is_default){TAX.city=cs[i];break;}}
