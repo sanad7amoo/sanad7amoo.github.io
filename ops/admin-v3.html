@@ -1176,6 +1176,7 @@
     showApp();
   }
   function logout(){
+    _uploadSess={t:null,exp:0};
     try{ localStorage.removeItem(SKEY); }catch(e){}
     if(state.token) rpc('api_logout',{p_token:state.token}).catch(function(){});
     state.token=null;
@@ -2485,16 +2486,25 @@
     var h='<div class="dhead"><h2>المراكز</h2><span class="dt">'+num(rows.length)+' مركز · '+num(act)+' شغال</span>'+
           '<div class="dsp"><button class="btn orange sm" id="cityAdd">+ مركز جديد</button></div></div>';
     h+='<div class="panel" style="padding:0;overflow-x:auto"><table class="dtbl citytbl"><thead><tr>'+
-       '<th>المركز</th><th>الـslug</th><th>المحافظة</th><th>الترتيب</th>'+
+       '<th>المركز</th><th>الصورة</th><th>الـslug</th><th>المحافظة</th><th>الترتيب</th>'+
        '<th>الحالة</th><th>أرقام</th><th>محلات</th><th>طلبات</th><th>أوردرات</th>'+
        '<th>أوامر</th></tr></thead><tbody>';
-    if(!rows.length) h+='<tr><td colspan="10" class="muted" style="padding:16px">مفيش مراكز.</td></tr>';
+    if(!rows.length) h+='<tr><td colspan="11" class="muted" style="padding:16px">مفيش مراكز.</td></tr>';
     rows.forEach(function(c){
       h+='<tr>'+
          '<td>'+(c.image_url?'<img src="'+esc(c.image_url)+'" style="width:34px;height:34px;border-radius:9px;object-fit:cover;vertical-align:middle;margin-left:6px">':'<span style="display:inline-block;width:34px;height:34px;border-radius:9px;background:#EEF3FC;vertical-align:middle;margin-left:6px"></span>')+
            '<span class="nm">'+esc(c.name)+'</span>'+
            (c.is_default?'<span class="sub">افتراضي</span>':'')+
            (c.is_active?'':'<span class="sub">قريباً</span>')+'</td>'+
+         '<td style="min-width:196px">'+
+           '<div style="display:flex;align-items:flex-start;gap:7px">'+
+             '<img id="cimg'+esc(String(c.id))+'"'+(c.image_url?' src="'+esc(c.image_url)+'"':'')+' alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#EEF3FC;flex:0 0 auto'+(c.image_url?'':';visibility:hidden')+'">'+
+             '<div style="flex:1;min-width:118px">'+
+               '<button class="btn soft sm" data-cityimg="'+esc(String(c.id))+'">رفع صورة</button>'+
+               '<input dir="ltr" data-cityurl="'+esc(String(c.id))+'" value="'+esc(c.image_url||'')+'" placeholder="https://…" style="margin-top:6px;padding:7px 8px;font-size:12px">'+
+               '<button class="btn soft sm" data-cityurlsave="'+esc(String(c.id))+'" style="margin-top:5px">حفظ الرابط</button>'+
+             '</div>'+
+           '</div></td>'+
          '<td dir="ltr" style="font-size:12px;color:#5B6B85">'+esc(c.slug||'—')+'</td>'+
          '<td>'+esc(c.governorate||'—')+'</td>'+
          '<td><span class="num">'+num(c.sort_order||0)+'</span></td>'+
@@ -2528,6 +2538,12 @@
     });
     Array.prototype.forEach.call($('vCities').querySelectorAll('[data-citydel]'),function(b){
       b.addEventListener('click',function(){ cityDelete(b.getAttribute('data-citydel')); });
+    });
+    Array.prototype.forEach.call($('vCities').querySelectorAll('[data-cityimg]'),function(b){
+      b.addEventListener('click',function(){ cityRowPick(b.getAttribute('data-cityimg')); });
+    });
+    Array.prototype.forEach.call($('vCities').querySelectorAll('[data-cityurlsave]'),function(b){
+      b.addEventListener('click',function(){ cityRowSaveUrl(b.getAttribute('data-cityurlsave')); });
     });
   }
 
@@ -2573,6 +2589,18 @@
   }
 
 
+  /* جلسة رفع موثقة: bucket المدن بيقبل الرفع من مستخدم مسجل دخول بس (مش مفتاح anon) */
+  var _uploadSess={t:null,exp:0};
+  function uploadSession(){
+    var now=Date.now();
+    if(_uploadSess.t && _uploadSess.exp>now+60000) return Promise.resolve(_uploadSess.t);
+    return rpc('api_admin_panel_session',{p_token:state.token}).then(function(r){
+      if(!r||!r.access_token) throw new Error('مش قادر أجهز جلسة الرفع');
+      _uploadSess={t:r.access_token,exp:Date.now()+(((r.expires_in||3600)-90)*1000)};
+      return _uploadSess.t;
+    });
+  }
+
   function cityUpload(file){
     return new Promise(function(res){
       var img=new Image(); var u=URL.createObjectURL(file);
@@ -2587,13 +2615,70 @@
       img.src=u;
     }).then(function(blob){
       var path='city-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
-      return fetch(API+'/storage/v1/object/cities/'+path,{method:'POST',
-        headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'image/jpeg'},
-        body:blob}).then(function(r){
-          if(!r.ok) return r.text().then(function(t){ throw new Error('الرفع فشل: '+t.slice(0,120)); });
-          return API+'/storage/v1/object/public/cities/'+path;
-        });
+      return uploadSession().then(function(tk){
+        return fetch(API+'/storage/v1/object/cities/'+path,{method:'POST',
+          headers:{'apikey':KEY,'Authorization':'Bearer '+tk,'Content-Type':'image/jpeg'},
+          body:blob}).then(function(r){
+            if(!r.ok) return r.text().then(function(t){
+              _uploadSess={t:null,exp:0};
+              throw new Error('الرفع فشل: '+t.slice(0,120));
+            });
+            return API+'/storage/v1/object/public/cities/'+path;
+          });
+      });
     });
+  }
+
+  /* صف الصورة في جدول المراكز: معاينة + رفع + رابط */
+  var _cityRowFile=null;
+  function cityRowInput(){
+    if(!_cityRowFile){
+      _cityRowFile=document.createElement('input');
+      _cityRowFile.type='file'; _cityRowFile.accept='image/*'; _cityRowFile.style.display='none';
+      document.body.appendChild(_cityRowFile);
+      _cityRowFile.addEventListener('change',function(){
+        var f=(this.files||[])[0]; var id=this.getAttribute('data-city');
+        this.value=''; if(!f||!id) return;
+        cityRowUpload(id,f);
+      });
+    }
+    return _cityRowFile;
+  }
+  function cityRowPick(id){
+    var inp=cityRowInput(); inp.setAttribute('data-city',String(id)); inp.click();
+  }
+  function cityRowPaint(id,url){
+    var img=$('cimg'+id); if(!img) return;
+    if(url){ img.src=url; img.style.visibility='visible'; }
+    else { img.removeAttribute('src'); img.style.visibility='hidden'; }
+  }
+  function cityRowUpload(id,file){
+    cityRowPaint(id,URL.createObjectURL(file));
+    toast('بيرفع صورة المركز…');
+    cityUpload(file).then(function(url){
+      return rpc('api_admin_city_image',{p_token:state.token,p_id:Number(id),p_image_url:url});
+    }).then(function(r){
+      var url=(r&&r.image_url)||'';
+      var c=cityById(id); if(c) c.image_url=url;
+      cityRowPaint(id,url);
+      toast('اتحفظت صورة المركز');
+    }).catch(function(e){
+      var c=cityById(id);
+      cityRowPaint(id,(c&&c.image_url)||'');
+      toast('مش قادر: '+((e&&e.message)||'الرفع فشل'));
+    });
+  }
+  function cityRowSaveUrl(id){
+    var inp=document.querySelector('[data-cityurl="'+String(id)+'"]');
+    var url=inp?String(inp.value||'').trim():'';
+    if(url && !/^https?:\/\//i.test(url)){ toast('الرابط لازم يبدأ بـ http'); return; }
+    rpc('api_admin_city_image',{p_token:state.token,p_id:Number(id),p_image_url:url}).then(function(r){
+      var u=(r&&r.image_url)||'';
+      var c=cityById(id); if(c) c.image_url=u;
+      cityRowPaint(id,u);
+      if(inp) inp.value=u;
+      toast(u?'اتحفظ الرابط':'اتشالت الصورة');
+    }).catch(function(e){ toast('مش قادر: '+((e&&e.message)||'')); });
   }
 
   function cityModal(c){
