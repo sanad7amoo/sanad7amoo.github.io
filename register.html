@@ -537,9 +537,10 @@ function loadTax(){
     safe('ds_cities?select=id,name,slug,is_default&order=id.asc')
   ]).then(function(r){
     TAX.cats=r[0]||[];TAX.groups=r[1]||[];TAX.zones=r[2]||[];
+    window.__tax={cats:TAX.cats.length,groups:TAX.groups.length,zones:TAX.zones.length,cities:(r[3]||[]).length};
     var cs=r[3]||[];for(var i=0;i<cs.length;i++){if(cs[i].is_default){TAX.city=cs[i];break;}}
     if(!TAX.city&&cs.length)TAX.city=cs[0];
-  }).catch(function(){});
+  }).catch(function(e){ window.__taxErr=String(e); });
 }
 
 function kindOf(cat){
@@ -1062,7 +1063,7 @@ function boot(){
   syncDby();
   if(S.code){done(S.code);}else{renderStep();}
   loadTax().then(function(){
-    renderActs();renderZones();
+    try{ renderActs();renderZones(); }catch(e){ window.__renderErr=String(e&&e.stack||e); }
     if(S.step===2){initMap();}
     if(S.step===0){var on=$('.acard.on');if(on)on.classList.add('on');}
   });
