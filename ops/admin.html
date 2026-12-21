@@ -705,7 +705,7 @@
     <input id="accPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
     <label for="accPass">كلمة السر</label>
     <input id="accPass" dir="ltr" placeholder="6 حروف أو أرقام على الأقل">
-    <div class="muted" style="font-size:11.5px;margin:6px 2px 0;line-height:1.7">ابعت الرقم وكلمة السر لصاحب المحل، وهو يدخل بيهم من صفحة دخول لوحة المحل (/ops/shop.html)</div>
+    <div class="muted" style="font-size:11.5px;margin:6px 2px 0;line-height:1.7">ابعت الرقم وكلمة السر لصاحب المحل، وهو يدخل بيهم من dalilsamasta.github.io/ops/shop.html</div>
     <div id="accActiveWrap" class="hide">
       <label for="accActive">حالة الحساب</label>
       <select id="accActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select>
@@ -1567,7 +1567,7 @@
           '<div class="meta">'+esc(s.category_name||'بدون قسم')+' · '+esc(s.area_name||'بدون منطقة')+' · '+num(s.products)+' منتج</div>'+
           '<div class="meta">'+esc(s.phone||'')+'</div>'+
           '<div class="meta">'+(state.codes[s.id]
-            ? '<span dir="ltr" style="font-weight:700">'+location.host+'/s/'+esc(state.codes[s.id])+'</span> <a href="#" data-scopy="'+esc(state.codes[s.id])+'" style="color:#2F6BFF;font-weight:800">نسخ اللينك</a>'
+            ? '<span dir="ltr" style="font-weight:700">'+esc(location.host)+'/s/'+esc(state.codes[s.id])+'</span> <a href="#" data-scopy="'+esc(state.codes[s.id])+'" style="color:#2F6BFF;font-weight:800">نسخ اللينك</a>'
             : '<span class="soc-none">مفيش لينك قصير</span>')+'</div>'+
           '<div class="meta">'+socLine(s)+'</div>'+
           '<div class="meta">'+(acc
