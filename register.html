@@ -422,13 +422,13 @@ var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
 var ICON={1:'restaurant',2:'outdoor_grill',3:'local_cafe',4:'cake',5:'local_pharmacy',6:'shopping_cart',7:'storefront',8:'nutrition',
   9:'checkroom',10:'steps',11:'smartphone',12:'devices',13:'chair',14:'construction',15:'handyman',16:'build',17:'content_cut',
   18:'local_laundry_service',19:'medical_services',20:'science',21:'school',22:'directions_car',23:'account_balance',24:'menu_book',
-  28:'bakery_dining',29:'local_florist',30:'local_mall',31:'spa',32:'storefront',33:'inventory_2',49:'straighten',50:'diamond',51:'work',52:'water_drop',53:'brush',54:'child_care',55:'texture',56:'toys',57:'watch',58:'visibility',59:'kitchen',60:'electrical_services',61:'weekend',62:'foundation',63:'set_meal',64:'egg',65:'eco',66:'waves',67:'healing',68:'carpenter',69:'window',70:'ac_unit',71:'engineering',72:'car_repair',73:'local_car_wash',74:'child_friendly',75:'photo_camera',76:'print',77:'flight',78:'celebration',79:'fitness_center',80:'apartment',81:'redeem'};
+  28:'bakery_dining',29:'local_florist',30:'local_mall',31:'spa',32:'storefront',33:'inventory_2',49:'straighten',50:'diamond',51:'work',52:'water_drop',53:'brush',54:'child_care',55:'texture',56:'toys',57:'watch',58:'visibility',59:'kitchen',60:'electrical_services',61:'weekend',62:'foundation',63:'set_meal',64:'egg',65:'eco',66:'waves',67:'healing',68:'carpenter',69:'window',70:'ac_unit',71:'engineering',72:'car_repair',73:'local_car_wash',74:'child_friendly',75:'photo_camera',76:'print',77:'flight',78:'celebration',79:'fitness_center',80:'apartment',81:'redeem',82:'woman',83:'man'};
 var GROUP_ICON={'مطاعم وكافيهات':'restaurant','تسوق ومحلات':'shopping_bag','جمال وعناية شخصية':'spa','صحة وطب':'health_and_safety',
   'صيانة وحرفيين':'handyman','تعليم وتدريب':'school','خدمات ومكاتب':'local_laundry_service','سيارات ومواصلات':'directions_car','حكومي ومرافق':'account_balance'};
 
 var KIND={1:'food',2:'food',3:'food',4:'sweets',5:'pharmacy',6:'grocery',7:'grocery',8:'grocery',9:'fashion',10:'fashion',
   11:'electronics',12:'electronics',13:'home',14:'craft',15:'craft',16:'repair',17:'salon',18:'laundry',19:'clinic',20:'clinic',
-  21:'edu',22:'cars',23:'gov',24:'books',28:'sweets',29:'shop',30:'shop',31:'salon',32:'shop',33:'shop',49:'shop',50:'shop',51:'shop',52:'shop',53:'shop',54:'fashion',55:'shop',56:'shop',57:'shop',58:'shop',59:'home',60:'electronics',61:'home',62:'shop',63:'grocery',64:'grocery',65:'grocery',66:'grocery',67:'shop',68:'craft',69:'craft',70:'repair',71:'craft',72:'cars',73:'cars',74:'edu',75:'shop',76:'shop',77:'shop',78:'shop',79:'shop',80:'shop',81:'shop'};
+  21:'edu',22:'cars',23:'gov',24:'books',28:'sweets',29:'shop',30:'shop',31:'salon',32:'shop',33:'shop',49:'shop',50:'shop',51:'shop',52:'shop',53:'shop',54:'fashion',55:'shop',56:'shop',57:'shop',58:'shop',59:'home',60:'electronics',61:'home',62:'shop',63:'grocery',64:'grocery',65:'grocery',66:'grocery',67:'shop',68:'craft',69:'craft',70:'repair',71:'craft',72:'cars',73:'cars',74:'edu',75:'shop',76:'shop',77:'shop',78:'shop',79:'shop',80:'shop',81:'shop',82:'fashion',83:'fashion'};
 var GROUP_KIND={'مطاعم وكافيهات':'food','تسوق ومحلات':'shop','جمال وعناية شخصية':'salon','صحة وطب':'clinic',
   'صيانة وحرفيين':'craft','تعليم وتدريب':'edu','خدمات ومكاتب':'laundry','سيارات ومواصلات':'cars','حكومي ومرافق':'gov'};
 
@@ -512,7 +512,7 @@ var S={
   step:0, cat:null, catName:'', sub:null, kind:'shop',
   shop_name:'', owner_name:'', phone:'', whatsapp:'', description:'', hours_note:'',
   logo:'', cover:'', address:'', lat:null, lon:null, zone:'', zoneName:'',
-  delivery_by:'office', delivery_fee:'', min_order:'', prep_minutes:'', needsPrep:false,
+  delivery_by:'office', delivery_fee:'', min_order:'', prep_minutes:'', needsPrep:false, catParent:null,
   hours:{}, socials:{instagram:'',facebook:'',tiktok:'',website:''},
   pay:{cash:true,instapay:false,instapay_handle:'',wallet:false,wallet_number:'',wallet_provider:''},
   extras:{}, products:[], note:'', code:null
@@ -664,12 +664,18 @@ var FALLBACK=[['مطاعم',1],['كافيهات',3],['حلويات',4],['صيد�
 
 var SHOP_GROUPS={'مطاعم وكافيهات':1,'تسوق ومحلات':1,'جمال وعناية شخصية':1};
 var SHOP_EXTRA={5:1,28:1,29:1,67:1};
-var NOT_SHOP={30:1,31:1,32:1,33:1};
+var NOT_SHOP={30:1,32:1,33:1};
 function isShopCat(c){
   if(!c||c.parent_id) return false;
   if(NOT_SHOP[c.id]) return false;
   if(SHOP_EXTRA[c.id]) return true;
   return !!SHOP_GROUPS[groupName(c.group_id)];
+}
+function catById(id){for(var i=0;i<TAX.cats.length;i++){if(String(TAX.cats[i].id)===String(id))return TAX.cats[i];}return null;}
+function kidsOf(id){return TAX.cats.filter(function(c){return String(c.parent_id)===String(id);});}
+function actCard(c,on){
+  return '<button class="acard'+(on?' on':'')+'" data-cat="'+c.id+'">'+
+    '<span class="ic"><span class="ms">'+iconOf(c)+'</span></span><b>'+esc(c.name)+'</b></button>';
 }
 function renderActs(){
   var box=$('#acts');
@@ -682,25 +688,22 @@ function renderActs(){
     }).join('')+'</div>';
     box.innerHTML=html;return;
   }
-  var groups=TAX.groups.slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
-  var seen={};
-  groups.forEach(function(g){
-    var list=cats.filter(function(c){return String(c.group_id)===String(g.id);});
-    if(!list.length)return;
-    list.forEach(function(c){seen[c.id]=1;});
-    html+='<div class="gtitle"><span class="ms">'+(GROUP_ICON[g.name]||'apps')+'</span>'+esc(g.name)+'</div>'+
-      '<div class="agrid">'+list.map(function(c){
-        return '<button class="acard'+(String(S.cat)===String(c.id)?' on':'')+'" data-cat="'+c.id+'">'+
-          '<span class="ic"><span class="ms">'+iconOf(c)+'</span></span><b>'+esc(c.name)+'</b></button>';
-      }).join('')+'</div>';
-  });
-  var rest=cats.filter(function(c){return !seen[c.id];});
-  if(rest.length){
-    html+='<div class="gtitle"><span class="ms">apps</span>أقسام تانية</div><div class="agrid">'+rest.map(function(c){
-      return '<button class="acard'+(String(S.cat)===String(c.id)?' on':'')+'" data-cat="'+c.id+'">'+
-        '<span class="ic"><span class="ms">'+iconOf(c)+'</span></span><b>'+esc(c.name)+'</b></button>';
-    }).join('')+'</div>';
+  var par=S.catParent?catById(S.catParent):null;
+  if(par){
+    var kids=kidsOf(par.id);
+    html+='<div class="gtitle"><span class="ms">'+iconOf(par)+'</span>'+esc(par.name)+' — اختار النوع</div>'+
+      '<div class="agrid">'+actCard(par,String(S.cat)===String(par.id))+
+      kids.map(function(k){return actCard(k,String(S.cat)===String(k.id));}).join('')+'</div>'+
+      '<div style="margin-top:12px"><button class="chip" data-catback="1"><span class="ms" style="font-size:16px;vertical-align:-3px">arrow_forward</span> رجوع للأقسام</button></div>';
+    box.innerHTML=html;return;
   }
+  var gOrder={};
+  TAX.groups.forEach(function(g){gOrder[g.name]=g.sort_order||0;});
+  cats=cats.slice().sort(function(a,b){
+    var ga=gOrder[groupName(a.group_id)]||99, gb=gOrder[groupName(b.group_id)]||99;
+    return ga-gb || (a.sort_order||0)-(b.sort_order||0) || a.id-b.id;
+  });
+  html+='<div class="agrid">'+cats.map(function(c){return actCard(c,String(S.cat)===String(c.id));}).join('')+'</div>';
   box.innerHTML=html;
 }
 
@@ -920,7 +923,7 @@ function renderReview(){
 
 /* ---------- validation ---------- */
 function validate(step){
-  if(step===0){ if(!S.cat){toast('اختار نوع نشاط المحل الأول');return false;} return true; }
+  if(step===0){ if(S.catParent&&!S.cat){toast('اختار النوع من تحت');return false;} if(!S.cat){toast('اختار القسم الأول');return false;} return true; }
   if(step===1){
     if((S.shop_name||'').trim().length<2){toast('اكتب اسم المحل');$('[data-k="shop_name"]').focus();return false;}
     if((S.owner_name||'').trim().length<2){toast('اكتب اسم صاحب المحل');$('[data-k="owner_name"]').focus();return false;}
@@ -1026,13 +1029,24 @@ function go(n){
 /* ---------- events ---------- */
 document.addEventListener('click',function(ev){
   var t=ev.target;
+  var cb=t.closest('[data-catback]');
+  if(cb){ S.catParent=null; S.cat=null; S.catName=''; S.needsPrep=false; save(); renderActs(); syncPrep(); return; }
   var cat=t.closest('[data-cat]');
   if(cat){
     var id=cat.getAttribute('data-cat');
     var found=null;
     for(var i=0;i<TAX.cats.length;i++){if(String(TAX.cats[i].id)===String(id)){found=TAX.cats[i];break;}}
+    var kids=found?kidsOf(found.id):[];
+    if(kids.length&&String(S.catParent||'')!==String(found.id)){
+      S.catParent=found.id; S.cat=null; S.catName=''; S.needsPrep=false;
+      save(); renderActs(); syncPrep();
+      if(S.step===0) toast('اختار النوع من تحت');
+      return;
+    }
     S.cat=found?found.id:Number(id);
-    S.catName=found?found.name:((FALLBACK.filter(function(f){return String(f[1])===String(id);})[0]||['',''])[0]);
+    var pn=(found&&found.parent_id)?(catById(found.parent_id)||{}).name:'';
+    S.catName=found?(pn?(pn+' — '+found.name):found.name):((FALLBACK.filter(function(f){return String(f[1])===String(id);})[0]||['',''])[0]);
+    S.catParent=kids.length?found.id:(found&&found.parent_id?found.parent_id:null);
     S.needsPrep=!!(found&&found.needs_prep);
     var nk=found?kindOf(found):'shop';
     if(nk!==S.kind){S.kind=nk;S.extras={};}
