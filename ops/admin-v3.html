@@ -424,6 +424,9 @@
           <button class="tab on" data-tab="home">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             لوحة التحكم</button>
+          <button class="tab" data-tab="homesec">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+            أقسام الهوم</button>
         </div>
 
         <div class="ngrp">
@@ -554,6 +557,7 @@
     <div id="vShops" class="hide"></div>
     <div id="vReqs" class="hide"></div>
     <div id="vApps" class="hide"></div>
+    <div id="vHomesec" class="hide"></div>
     <div id="vVerify" class="hide"></div>
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
@@ -1229,6 +1233,7 @@
     if(state.tab==='zones') loadZones();
     if(state.tab==='reqs') loadReqs();
     if(state.tab==='apps') appLoad();
+    if(state.tab==='homesec') homeSecLoad();
     if(state.tab==='home') appBadge();
     if(state.tab==='rate') loadRate();
     if(state.tab==='offers') loadOffers();
@@ -2026,6 +2031,89 @@
     var o=ev.target.closest('[data-appopen]');
     if(o){ appOpen(o.getAttribute('data-appopen')); return; }
   });
+  /* ---------- أقسام الهوم (من اللوحة) ---------- */
+  var HS={ids:[],cats:[],status:'live'};
+  function hsCat(id){
+    for(var i=0;i<HS.cats.length;i++){ if(String(HS.cats[i].id)===String(id)) return HS.cats[i]; }
+    return null;
+  }
+  function homeSecLoad(){
+    var box=$('vHomesec');
+    box.innerHTML='<div class="empty">بيحمّل…</div>';
+    rpc('api_admin_home_categories',{p_token:state.token}).then(function(r){
+      r=r||{};
+      HS.ids=(r.ids||[]).map(Number);
+      HS.cats=r.cats||[];
+      HS.status=r.section_status||'live';
+      homeSecRender();
+    }).catch(function(e){
+      box.innerHTML='<div class="empty">مش قادر أجيب إعداد الهوم<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+  function homeSecRender(){
+    var box=$('vHomesec');
+    var rows=HS.ids.map(function(id,i){
+      var c=hsCat(id);
+      return '<div style="display:flex;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid #F1F4F9">'+
+        '<div style="width:38px;height:38px;border-radius:11px;background:#EEF3FC;overflow:hidden;flex:0 0 auto">'+
+          (c&&c.image_url?'<img src="'+esc(c.image_url)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'')+'</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-weight:800;font-size:13.5px;color:var(--navy)">'+esc(c?c.name:('#'+id))+'</div>'+
+          '<div class="muted" style="font-size:11px">#'+id+(c&&c.parent_id?' · فرعي':'')+'</div></div>'+
+        '<button class="btn sm soft" data-hsup="'+i+'" title="فوق">▲</button>'+
+        '<button class="btn sm soft" data-hsdn="'+i+'" title="تحت">▼</button>'+
+        '<button class="btn sm" data-hsdel="'+i+'" style="background:#FDECEC;color:#B4232B">مسح</button>'+
+      '</div>';
+    }).join('');
+    var used={}; HS.ids.forEach(function(id){ used[String(id)]=1; });
+    var opts=HS.cats.filter(function(c){ return !used[String(c.id)]; })
+      .map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join('');
+    var live=HS.status==='live';
+    box.innerHTML='<div class="card">'+
+      '<h3>أقسام الهوم <span class="muted">('+HS.ids.length+')</span> '+appPill(live?'accepted':'hidden')+'</h3>'+
+      '<p class="muted" style="margin:2px 2px 10px">الترتيب هنا هو ترتيب كروت الأقسام في التطبيق. شيل قسم → يختفي من الهوم، رجّعه → يظهر.</p>'+
+      '<div>'+(rows||'<div class="empty">مفيش أقسام في الهوم</div>')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">'+
+        '<select class="inp" id="hsAddSel" style="flex:1;min-width:170px"><option value="">اختار قسم تضيفه…</option>'+opts+'</select>'+
+        '<button class="btn primary" id="hsAdd">أضف للهوم</button>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+        '<button class="btn primary" id="hsSave">حفظ</button>'+
+        '<button class="btn soft" id="hsToggle">'+(live?'إخفاء القسم من الهوم':'إظهار القسم في الهوم')+'</button>'+
+      '</div></div>';
+    [].forEach.call(box.querySelectorAll('[data-hsup]'),function(b){
+      b.addEventListener('click',function(){
+        var i=Number(b.getAttribute('data-hsup')); if(i<=0) return;
+        var t=HS.ids[i-1]; HS.ids[i-1]=HS.ids[i]; HS.ids[i]=t; homeSecRender();
+      });
+    });
+    [].forEach.call(box.querySelectorAll('[data-hsdn]'),function(b){
+      b.addEventListener('click',function(){
+        var i=Number(b.getAttribute('data-hsdn')); if(i>=HS.ids.length-1) return;
+        var t=HS.ids[i+1]; HS.ids[i+1]=HS.ids[i]; HS.ids[i]=t; homeSecRender();
+      });
+    });
+    [].forEach.call(box.querySelectorAll('[data-hsdel]'),function(b){
+      b.addEventListener('click',function(){
+        var i=Number(b.getAttribute('data-hsdel'));
+        if(!confirm('تشيل «'+hsCat(HS.ids[i])?.name+'» من الهوم؟')) return;
+        HS.ids.splice(i,1); homeSecRender();
+      });
+    });
+    if($('hsAdd')) $('hsAdd').addEventListener('click',function(){
+      var v=$('hsAddSel').value; if(!v) return;
+      HS.ids.push(Number(v)); homeSecRender();
+    });
+    if($('hsSave')) $('hsSave').addEventListener('click',function(){
+      var b=$('hsSave'); b.disabled=true; b.textContent='بيحفظ…';
+      rpc('api_admin_home_categories_save',{p_token:state.token,p_ids:HS.ids,p_status:HS.status})
+        .then(function(r){ toast('اتحفظ ✓ ('+num((r&&r.count)||HS.ids.length)+' قسم)'); b.disabled=false; b.textContent='حفظ'; })
+        .catch(function(e){ alert(e.message||'مش قادر أحفظ'); b.disabled=false; b.textContent='حفظ'; });
+    });
+    if($('hsToggle')) $('hsToggle').addEventListener('click',function(){
+      HS.status=(HS.status==='live')?'hidden':'live'; homeSecRender();
+    });
+  }
 
   /* ---------- ratings ---------- */
   function starsRow(n){
