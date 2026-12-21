@@ -1,11 +1,13 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /ops/
 Disallow: /preview/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
+Disallow: /ops/
 Disallow: /preview/
 
 Sitemap: https://sanad7amoo.github.io/sitemap.xml
