@@ -741,6 +741,8 @@
   <div class="sheet">
     <h3 id="zoneTitle">منطقة جديدة</h3>
     <p class="sub">السعر هنا سعر عام لكل المحلات، وأي محل يقدر يحدد سعر مختلف لنفسه</p>
+    <label for="zoneCityPick">المركز</label>
+    <select id="zoneCityPick"></select>
     <label for="zoneName">اسم المنطقة</label>
     <input id="zoneName" placeholder="مثال: سمسطا — وسط البلد">
     <div class="grid2">
@@ -1915,6 +1917,13 @@
     }
     h+=appSec('بيانات المحل');
     h+=appRow('النشاط',esc(a.activity||''));
+    if(a.category_ids&&a.category_ids.length){
+      var cn=(a.category_ids||[]).map(function(id){
+        var c=((state.tax&&state.tax.categories)||[]).filter(function(x){return String(x.id)===String(id);})[0];
+        return c?c.name:('#'+id);
+      });
+      h+=appRow('الأقسام',esc(cn.join('، ')));
+    }
     h+=appRow('اسم المحل',esc(a.shop_name||''));
     h+=appRow('صاحب المحل',esc(a.owner_name||''));
     h+=appRow('الموبايل',a.phone?'<a href="tel:'+esc(a.phone)+'" dir="ltr">'+esc(a.phone)+'</a>':'');
@@ -2256,16 +2265,30 @@
   function zoneById(id){ return (state.zones||[]).filter(function(z){ return String(z.id)===String(id); })[0]||null; }
   function loadZones(){
     $('vZones').innerHTML='<div class="empty">بيحمّل…</div>';
+    if(!state.cities||!state.cities.length){
+      rpc('api_admin_cities_list',{p_token:state.token}).then(function(cs){ state.cities=Array.isArray(cs)?cs:[]; }).catch(function(){ state.cities=[]; });
+    }
     rpc('api_admin_zones',{p_token:state.token}).then(function(rows){
       state.zones=Array.isArray(rows)?rows:[];
       renderZones();
     }).catch(function(e){ $('vZones').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
+  function zoneCityName(id){ var c=(state.cities||[]).filter(function(x){ return String(x.id)===String(id); })[0]; return c?c.name:''; }
+  function zoneCityOpts(sel){
+    return (state.cities||[]).map(function(c){
+      return '<option value="'+c.id+'"'+(String(c.id)===String(sel)?' selected':'')+'>'+esc(c.name)+'</option>';
+    }).join('');
+  }
   function renderZones(){
-    var zs=state.zones||[];
+    var all=state.zones||[];
+    var cf=state.zoneCity||'';
+    var zs=cf?all.filter(function(z){ return String(z.city_id)===String(cf); }):all;
     var noPrice=zs.filter(function(z){ return z.is_active && z.fee==null; });
     var priced=zs.filter(function(z){ return z.fee!=null; }).length;
-    var h='<div class="row" style="margin-bottom:12px">'+
+    var h='<div class="card" style="padding:10px 12px;margin-bottom:10px">'+
+      '<label for="zoneCity" style="font-size:12px;font-weight:800;color:#61708C">المركز</label>'+
+      '<select id="zoneCity" style="width:100%"><option value="">كل المراكز</option>'+zoneCityOpts(cf)+'</select></div>'+
+      '<div class="row" style="margin-bottom:12px">'+
       '<div class="grow"><div style="font-weight:800;color:var(--navy);font-size:15px">'+num(zs.length)+' منطقة توصيل</div>'+
       '<div class="muted" style="font-size:12px">'+num(priced)+' ليهم سعر · '+num(noPrice.length)+' لسه من غير سعر</div></div>'+
       '<button class="btn orange" id="addZone">+ منطقة</button></div>';
@@ -2282,7 +2305,7 @@
       var unset=(z.fee==null);
       return '<div class="zrow'+(z.is_active?'':' off')+'">'+
         '<div class="zh"><div class="grow">'+
-          '<div class="zn">'+esc(z.name)+'</div>'+
+          '<div class="zn">'+esc(z.name)+(z.city_id?' <span class="muted" style="font-size:11px;font-weight:700">· '+esc(zoneCityName(z.city_id))+'</span>':'')+'</div>'+
           '<div class="zm">'+(unset?'<span class="np">لسه من غير سعر</span>':'<b>'+money(z.fee)+'</b>')+
             (z.minutes?' · حوالي '+num(z.minutes)+' دقيقة':'')+'</div>'+
         '</div><span class="pill '+(z.is_active?'on':'off')+'">'+(z.is_active?'مفعّلة':'موقوفة')+'</span></div>'+
@@ -2300,6 +2323,9 @@
       'وسعره بيغلب السعر العام. المنطقة الموقوفة مش بتظهر للعملاء خالص.</div></div>';
     $('vZones').innerHTML=h;
   }
+  $('vZones').addEventListener('change',function(ev){
+    if(ev.target.id==='zoneCity'){ state.zoneCity=ev.target.value||''; renderZones(); }
+  });
   $('vZones').addEventListener('click',function(ev){
     if(ev.target.closest('#addZone')){ openZone(null); return; }
     var e1=ev.target.closest('[data-zedit]'); if(e1){ openZone(e1.getAttribute('data-zedit')); return; }
@@ -2308,7 +2334,7 @@
       var z=zoneById(e2.getAttribute('data-ztog')); if(!z) return;
       e2.disabled=true;
       rpc('api_admin_zone_save',{p_token:state.token,p_id:z.id,p_name:z.name,p_fee:z.fee,p_minutes:z.minutes,
-        p_is_active:!z.is_active,p_sort_order:z.sort_order})
+        p_is_active:!z.is_active,p_sort_order:z.sort_order,p_city_id:z.city_id})
         .then(function(){ toast(z.is_active?'اتوقفت':'اتشغلت'); loadZones(); })
         .catch(function(e){ alert(e.message); e2.disabled=false; });
       return;
@@ -2333,6 +2359,7 @@
     $('zoneMinutes').value=(z&&z.minutes!=null)?z.minutes:'';
     $('zoneActive').value=(z&&!z.is_active)?'0':'1';
     $('zoneSort').value=(z&&z.sort_order!=null)?z.sort_order:((state.zones||[]).length+1);
+    $('zoneCityPick').innerHTML=zoneCityOpts(z?z.city_id:(state.zoneCity||(state.cities&&state.cities[0]?state.cities[0].id:'')));
     $('zoneErr').textContent='';
     $('zoneModal').classList.add('on');
   }
@@ -2346,7 +2373,8 @@
     var btn=$('zoneSave'); btn.disabled=true; btn.textContent='بيحفظ…';
     rpc('api_admin_zone_save',{p_token:state.token,p_id:state.editZone,p_name:name,
       p_fee:feeRaw===''?null:Number(feeRaw), p_minutes:minRaw===''?null:Number(minRaw),
-      p_is_active:$('zoneActive').value==='1', p_sort_order:Number($('zoneSort').value)||0})
+      p_is_active:$('zoneActive').value==='1', p_sort_order:Number($('zoneSort').value)||0,
+      p_city_id:Number($('zoneCityPick').value)||null})
       .then(function(){ $('zoneModal').classList.remove('on'); toast('اتحفظت'); loadZones(); })
       .catch(function(e){ $('zoneErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
       .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
