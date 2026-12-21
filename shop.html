@@ -393,6 +393,10 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
           var meta=document.querySelector('meta[name="description"]');
           if(meta) meta.setAttribute('content',(b.description||b.name)+' — '+b.name+' على سند، سمسطا بني سويف.');
           var ot=document.createElement('meta'); ot.setAttribute('property','og:title'); ot.setAttribute('content',b.name+' — سند'); document.head.appendChild(ot);
+          /* canonical + og:url: اللينك القصير لو موجود، وإلا العنوان الحالي — عشان مايتعملش نسخ مكررة في جوجل */
+          var canon=SHORT_URL||location.href;
+          var ou=document.createElement('meta'); ou.setAttribute('property','og:url'); ou.setAttribute('content',canon); document.head.appendChild(ou);
+          var lk=document.createElement('link'); lk.setAttribute('rel','canonical'); lk.setAttribute('href',canon); document.head.appendChild(lk);
           if(b.image_url){ var oi=document.createElement('meta'); oi.setAttribute('property','og:image'); oi.setAttribute('content',b.image_url); document.head.appendChild(oi); }
         });
       })
