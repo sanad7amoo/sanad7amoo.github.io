@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حساب لوحة المحل — سند</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0E1A3C;--orange:#F5822A;--bg:#F2F5FB;--ink:#0E1A33;--muted:#61708C;--line:#E4EAF4;--green:#1FA463;--red:#E5484D}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-size:22px;line-height:1;direction:ltr;
+  display:inline-block;-webkit-font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 500}
+.card{width:100%;max-width:430px;background:#fff;border-radius:20px;box-shadow:0 22px 50px rgba(14,26,51,.14);overflow:hidden}
+.hd{background:linear-gradient(160deg,#1B3A6B,#14224A 60%,#0E1A3C);color:#fff;padding:18px 18px 16px;display:flex;align-items:center;gap:11px}
+.hd .mk{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,var(--orange),#D96A15);display:flex;align-items:center;justify-content:center}
+.hd .mk .ms{color:#fff;font-size:22px}
+.hd b{display:block;font-size:16px;font-weight:800}
+.hd small{display:block;font-size:11.5px;color:#A9BBDE;margin-top:2px}
+.bd{padding:18px}
+.row{display:flex;align-items:center;gap:10px;background:#F7FAFF;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row .ic{width:34px;height:34px;border-radius:10px;background:#E9F0FB;display:flex;align-items:center;justify-content:center;flex:0 0 34px}
+.row .ic .ms{font-size:19px;color:var(--navy)}
+.row .lb{font-size:11.5px;color:var(--muted);font-weight:700}
+.row .vl{font-size:16px;font-weight:800;color:var(--navy);letter-spacing:.4px;word-break:break-all}
+.row .cp{margin-inline-start:auto;border:0;background:#EEF3FC;color:var(--navy);border-radius:10px;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.field{background:#F7FAFF;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+.field .lb{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:6px;display:block}
+.field input{width:100%;border:0;background:transparent;font-size:16px;font-weight:700;color:var(--navy);outline:none;font-family:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;border:0;
+  background:linear-gradient(150deg,var(--orange),#DE6C15);color:#fff;font-weight:800;font-size:15px;text-decoration:none;margin-top:6px;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.6}
+.note{display:flex;gap:8px;background:#FFF8EC;border:1px solid #F6E2C0;border-radius:12px;padding:10px 12px;font-size:12px;color:#8A5B12;line-height:1.6;margin-top:12px}
+.note .ms{font-size:17px;color:#E9A23B}
+.err{text-align:center;padding:10px 0}
+.err .ic{width:64px;height:64px;border-radius:50%;background:#FDECEC;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.err .ic .ms{color:var(--red);font-size:32px}
+.err h2{margin:0 0 6px;font-size:17px;color:var(--navy)}
+.err p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.ok .tick{width:56px;height:56px;border-radius:50%;background:linear-gradient(150deg,#25D366,#12A150);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.ok .tick .ms{color:#fff;font-size:28px}
+.ok h2{margin:0 0 4px;text-align:center;font-size:17px;color:var(--navy)}
+.ok p{margin:0 0 14px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.7}
+.shop{text-align:center;font-size:13px;font-weight:800;color:var(--navy);background:#EEF3FC;border-radius:999px;padding:6px 14px;display:inline-block;margin:0 auto 14px}
+.foot{text-align:center;font-size:11px;color:#93A0B8;margin-top:14px}
+.pwerr{color:var(--red);font-size:12.5px;font-weight:700;margin:2px 2px 8px;min-height:0}
+.pwerr:empty{display:none}
+.skel{height:66px;border-radius:14px;background:linear-gradient(90deg,#EEF2F9 25%,#F7F9FD 37%,#EEF2F9 63%);background-size:400% 100%;animation:sk 1.3s infinite}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.toast{position:fixed;bottom:24px;inset-inline:0;text-align:center;pointer-events:none}
+.toast span{background:rgba(14,26,51,.94);color:#fff;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:11px;opacity:0;transition:.25s}
+.toast.on span{opacity:1}
+</style>
+</head><body>
+<div class="card">
+  <div class="hd">
+    <div class="mk"><span class="ms">storefront</span></div>
+    <div><b>حساب لوحة المحل</b><small>سند · دليل سمسطا</small></div>
+  </div>
+  <div class="bd" id="bd">
+    <div class="skel"></div><div class="skel" style="margin-top:10px"></div><div class="skel" style="margin-top:10px;height:50px"></div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastTxt"></span></div>
+<script>
+(function(){
+'use strict';
+var SB={url:'https://gqpaeycopasvkyqziivt.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k'};
+var bd=document.getElementById('bd');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function toast(m){var t=document.getElementById('toast');document.getElementById('toastTxt').textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2200);}
+function errBox(title,msg){
+  bd.innerHTML='<div class="err"><div class="ic"><span class="ms">link_off</span></div><h2>'+esc(title)+'</h2><p>'+esc(msg)+'</p>'+
+    '<p style="margin-top:10px;font-size:12px">لو محتاج حساب جديد، استخدم «نسيت كلمة السر» في صفحة دخول لوحة المحل.</p></div>';
+}
+var t=(location.search.match(/[?&]t=([A-Za-z0-9]+)/)||[])[1];
+if(!t){ errBox('لينك ناقص','اللينك اللي فتحته مش كامل. خد اللينك كامل من الرسالة.'); return; }
+
+fetch(SB.url+'/rest/v1/rpc/api_shop_cred_redeem',{method:'POST',
+  headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},
+  body:JSON.stringify({p_token:t})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('HTTP '+r.status));return j;});})
+ .then(function(d){
+   if(!d||!d.ok){errBox('اللينك مش شغال','مش قادر أجيب بيانات الحساب.');return;}
+   bd.innerHTML='<div class="ok"><div class="tick"><span class="ms">lock</span></div><h2>اختار كلمة السر بتاعتك</h2>'+
+     '<p>حدد كلمة سر قوية وافتكرها — دي اللي هتدخل بيها لوحة محلك</p></div>'+
+     (d.shop?'<div style="text-align:center"><span class="shop">'+esc(d.shop)+'</span></div>':'')+
+     '<div class="row"><div class="ic"><span class="ms">call</span></div><div><div class="lb">رقم الدخول (ثابت)</div><div class="vl" dir="ltr" id="ph">'+esc(d.phone)+'</div></div>'+
+       '<button class="cp" data-copy="ph">نسخ</button></div>'+
+     '<div class="field"><span class="lb">كلمة السر الجديدة</span><input id="pw1" type="password" autocomplete="new-password" placeholder="6 حروف أو أرقام على الأقل"></div>'+
+     '<div class="field"><span class="lb">تأكيد كلمة السر</span><input id="pw2" type="password" autocomplete="new-password" placeholder="اكتبها تاني"></div>'+
+     '<div class="pwerr" id="pwErr"></div>'+
+     '<button class="btn" id="setPw"><span class="ms" style="font-size:19px">key</span> احفظ وادخل لوحة المحل</button>'+
+     '<div class="note"><span class="ms">info</span><div>اللينك ده بيشتغل <b>مرة واحدة</b>. بنحفظ كلمة السر مشفّرة ومحدش يقدر يشوفها — لو نسيتها استخدم «نسيت كلمة السر» في صفحة دخول لوحة المحل.</div></div>'+
+     '<div class="foot">سند · دليل سمسطا</div>';
+
+   bd.addEventListener('click',function(e){
+     var b=e.target.closest('[data-copy]'); if(!b)return;
+     var el=document.getElementById(b.getAttribute('data-copy')); if(!el)return;
+     var txt=el.textContent;
+     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ');},function(){toast('انسخه بإيدك');});}
+     else{var r=document.createRange();r.selectNodeContents(el);var s2=getSelection();s2.removeAllRanges();s2.addRange(r);try{document.execCommand('copy');toast('اتنسخ');}catch(_){toast('انسخه بإيدك');}}
+   });
+
+   document.getElementById('setPw').addEventListener('click',function(){
+     var a=document.getElementById('pw1').value||'', b2=document.getElementById('pw2').value||'';
+     var er=document.getElementById('pwErr'); er.textContent='';
+     if(a.length<6){er.textContent='كلمة السر لازم 6 حروف أو أرقام على الأقل';return;}
+     if(a!==b2){er.textContent='كلمتين السر مش زي بعض';return;}
+     var btn=this; btn.disabled=true; btn.textContent='بيحفظ…';
+     fetch(SB.url+'/rest/v1/rpc/api_shop_cred_set_password',{method:'POST',
+       headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},
+       body:JSON.stringify({p_token:t,p_password:a})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('HTTP '+r.status));return j;});})
+      .then(function(){
+        bd.innerHTML='<div class="ok"><div class="tick"><span class="ms">check</span></div><h2>تمام — حسابك جاهز</h2>'+
+          '<p>كلمة السر اتحفظت. دخل بلوحة المحل بالرقم <b dir="ltr">'+esc(d.phone)+'</b> وبكلمة السر اللي اخترتها.</p></div>'+
+          '<a class="btn" href="/ops/shop.html"><span class="ms" style="font-size:19px">login</span> ادخل لوحة المحل</a>'+
+          '<div class="foot">سند · دليل سمسطا</div>';
+      })
+      .catch(function(err){ er.textContent=(err&&err.message)||'مش قادر أحفظ، جرب تاني'; btn.disabled=false; btn.innerHTML='احفظ وادخل لوحة المحل'; });
+   });
+ })
+ .catch(function(e){
+   var m=String(e&&e.message||'');
+   if(m.indexOf('اتفتح')>=0) errBox('اللينك مستعمل','اللينك ده اتفتح قبل كده. لو محتاج تدخل، استخدم «نسيت كلمة السر» في صفحة دخول لوحة المحل.');
+   else if(m.indexOf('صلاحية')>=0) errBox('اللينك انتهى','صلاحية اللينك خلصت (7 أيام). استخدم «نسيت كلمة السر».');
+   else if(m.indexOf('مش موجود')>=0) errBox('اللينك غلط','مفيش حساب باللينك ده.');
+   else errBox('حصلت مشكلة',m||'جرب تاني بعد شوية.');
+ });
+})();
+</script>
+</body></html>
