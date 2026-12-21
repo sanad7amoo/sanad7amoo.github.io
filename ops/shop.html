@@ -269,6 +269,15 @@
   .chip .x{margin-inline-start:6px;opacity:.8;font-weight:900}
   .chipadd{display:flex;gap:6px}
   .chipadd .inp{flex:1}
+  /* ---------- معرض الأعمال ---------- */
+  .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .wcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .wcard img{width:100%;height:130px;object-fit:cover;display:block}
+  .wph{height:130px;display:flex;align-items:center;justify-content:center;background:#EEF3FC;color:#8A98B3;font-size:12px;font-weight:800}
+  .wbody{padding:8px 10px}
+  .wbody b{font-size:13px}
+  .wprice{font-size:12px;color:#61708C;margin-top:2px}
+  .wacts{display:flex;gap:6px;margin-top:8px}
 
 </style>
 </head>
@@ -296,6 +305,7 @@
       <button class="tab" data-tab="ov"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>نظرة عامة</button>
       <button class="tab" data-tab="orders"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>الطلبات <span class="cnt hide" id="cntOrders">0</span></button>
       <button class="tab" data-tab="products"><svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5"/><path d="M12 13v7"/></svg>المنتجات</button>
+      <button class="tab hide" data-tab="work" id="tabWork"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 16 5-4 3.5 3 3-2.5 4.5 4"/></svg>أعمالي</button>
       <button class="tab" data-tab="offers"><svg viewBox="0 0 24 24"><path d="M4 12 12 4h8v8l-8 8z"/><circle cx="16" cy="8" r="1.4"/></svg>العروض والكوبونات</button>
       <div class="sgrp">الحساب</div>
       <button class="tab" data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>الفلوس</button>
@@ -323,6 +333,7 @@
       <section id="vOv"></section>
       <section id="vOrders" class="hide"></section>
       <section id="vProducts" class="hide"></section>
+      <section id="vWork" class="hide"></section>
       <section id="vMoney" class="hide"></section>
       <section id="vProfile" class="hide"></section>
       <section id="vReviews" class="hide"></section>
@@ -436,6 +447,26 @@
   <div class="mfoot"><button class="btn soft" data-close="catModal">إلغاء</button><button class="btn or" id="ctSave">حفظ</button></div>
 </div></div>
 
+<div class="modal" id="workModal"><div class="mbox">
+  <div class="mhead"><h3 id="wkTitle">عمل جديد</h3><button class="x" data-close="workModal"><svg viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg></button></div>
+  <div class="mbody">
+    <input type="hidden" id="wkId">
+    <div class="fld"><label>اسم العمل</label><input class="inp" id="wkName" placeholder="مثال: فستان سواريه"></div>
+    <div class="fld"><label>الصورة</label>
+      <input class="inp" id="wkImg" dir="ltr" placeholder="https://… أو ارفع صورة">
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <input type="file" id="wkFile" accept="image/*" style="font-size:12.5px">
+        <span id="wkUp" class="muted" style="font-size:12px"></span>
+      </div>
+    </div>
+    <div class="grid2"><div class="fld"><label>السعر (اختياري)</label><input class="inp" id="wkPrice" type="number" min="0" step="0.5" placeholder="سيبه فاضي لو من غير سعر"></div>
+      <div class="fld"><label>الترتيب</label><input class="inp" id="wkSort" type="number" min="0" step="1" value="0"></div></div>
+    <label class="opchk"><input type="checkbox" id="wkActive" checked> ظاهر للعملاء</label>
+    <div class="err" id="wkErr"></div>
+  </div>
+  <div class="mfoot"><button class="btn soft" data-close="workModal">إلغاء</button><button class="btn or" id="wkSave">حفظ</button></div>
+</div></div>
+
 <div class="toast" id="toast"><div id="toastMsg"></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -445,7 +476,7 @@
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_shop_session';
-  var TAB_HASH={ov:'overview',orders:'orders',products:'products',offers:'offers',money:'money',profile:'profile',reviews:'reviews',notifs:'notifications',settings:'settings'};
+  var TAB_HASH={ov:'overview',orders:'orders',products:'products',work:'work',offers:'offers',money:'money',profile:'profile',reviews:'reviews',notifs:'notifications',settings:'settings'};
   var HASH_TAB={}; for(var k in TAB_HASH){ HASH_TAB[TAB_HASH[k]]=k; }
 
   var state={token:null,name:'',tab:'ov',ov:null,
@@ -522,6 +553,7 @@
     rpc('api_shop_prep_info',{p_token:state.token}).then(function(r){
       if(!r) return;
       prepInfo=r;
+      applyPanelMode();
       if(state.tab==='ov') renderOv();
     }).catch(function(){});
   }
@@ -576,7 +608,7 @@
     if(openModalId()) $(openModalId()).classList.remove('on');
     [].forEach.call(document.querySelectorAll('#tabs .tab'),function(x){ x.classList.toggle('on', x.getAttribute('data-tab')===t); });
     state.tab=t;
-    ['ov','orders','products','offers','money','profile','reviews','notifs','settings'].forEach(function(s){
+    ['ov','orders','products','work','offers','money','profile','reviews','notifs','settings'].forEach(function(s){
       var el=$('v'+s.charAt(0).toUpperCase()+s.slice(1)); if(el) el.classList.toggle('hide', s!==t); });
     if(!noHist){
       var st=history.state||{};
@@ -585,6 +617,7 @@
     if(t==='ov') renderOv();
     if(t==='orders') renderOrders();
     if(t==='products') renderProducts();
+    if(t==='work') renderWork();
     if(t==='money') renderMoney();
     if(t==='profile') renderProfile();
     if(t==='reviews') renderReviews();
@@ -1782,6 +1815,87 @@
       .then(function(){ toast(id?'اتحفظ العنصر':'اتضاف العنصر'); opt.iform=null; loadOptions(); })
       .catch(function(e){ $('oiErr').textContent=(e&&e.message)||'مش قادر أحفظ'; b.disabled=false; });
   }
+
+  /* ================= أعمالي — معرض أعمال المحلات الخدمية ================= */
+  function applyPanelMode(){
+    var service=(prepInfo&&prepInfo.activity_kind==='service');
+    ['ov','orders','products','offers','money'].forEach(function(t){
+      var b=document.querySelector('#tabs .tab[data-tab="'+t+'"]');
+      if(b) b.classList.toggle('hide', service);
+    });
+    var w=$('tabWork'); if(w) w.classList.toggle('hide', !service);
+    if(service && ['ov','orders','products','offers','money'].indexOf(state.tab)>=0){ applyTab('work',true); }
+  }
+  function renderWork(){
+    var v=$('vWork');
+    v.innerHTML='<div class="phead"><h2>أعمالي</h2><div class="sp">'+
+      '<button class="btn or sm" id="wkAdd">+ عمل جديد</button>'+
+      '<button class="btn soft sm" id="wkRefresh">تحديث</button></div></div>'+
+      '<div class="panel"><div class="ph"><h3>معرض الأعمال</h3><span class="tot" id="wkTot"></span></div>'+
+      '<div class="pb" id="wkList"><div class="skel"></div></div></div>';
+    $('wkAdd').addEventListener('click',function(){ openWork(null); });
+    $('wkRefresh').addEventListener('click',renderWork);
+    loadWork();
+  }
+  function loadWork(){
+    rpc('api_shop_showcase',{p_token:state.token}).then(function(rows){
+      state.works=rows||[];
+      var L=$('wkList'); if(!L) return;
+      $('wkTot').textContent=num(state.works.length)+' عمل';
+      if(!state.works.length){
+        L.innerHTML='<div class="empty">لسه مضفتش أعمال — ضيف صور شغلك (فساتين، موديلات، تسريحات) وسعر لو حبيت.</div>';
+        return;
+      }
+      L.innerHTML='<div class="wgrid">'+state.works.map(function(w){
+        return '<div class="wcard">'+
+          (w.image_url?'<img src="'+esc(w.image_url)+'" alt="">':'<div class="wph">بدون صورة</div>')+
+          '<div class="wbody"><b>'+esc(w.title)+'</b>'+
+          '<div class="wprice">'+(w.price!=null?egp(w.price):'بدون سعر')+(w.is_active?'':' · مخفي')+'</div>'+
+          '<div class="wacts"><button class="btn soft sm" data-wedt="'+esc(w.id)+'">تعديل</button>'+
+          '<button class="btn danger sm" data-wdel="'+esc(w.id)+'">مسح</button></div></div></div>';
+      }).join('')+'</div>';
+      [].forEach.call(L.querySelectorAll('[data-wedt]'),function(b){
+        b.addEventListener('click',function(){ openWork(b.getAttribute('data-wedt')); });
+      });
+      [].forEach.call(L.querySelectorAll('[data-wdel]'),function(b){
+        b.addEventListener('click',function(){
+          if(!confirm('مسح العمل من المعرض؟')) return;
+          b.disabled=true;
+          rpc('api_shop_showcase_delete',{p_token:state.token,p_id:b.getAttribute('data-wdel')})
+            .then(function(){ toast('اتمسح'); loadWork(); })
+            .catch(function(e){ b.disabled=false; fail(e); });
+        });
+      });
+    }).catch(function(e){ var L=$('wkList'); if(L) L.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الأعمال')+'</div>'; });
+  }
+  function openWork(id){
+    var w=id?((state.works||[]).filter(function(x){ return x.id===id; })[0]||{}):{};
+    $('wkId').value=w.id||''; $('wkName').value=w.title||''; $('wkImg').value=w.image_url||'';
+    $('wkPrice').value=(w.price!=null?w.price:''); $('wkSort').value=(w.sort_order||0);
+    $('wkActive').checked=(w.is_active!==false); $('wkUp').textContent=''; if($('wkFile')) $('wkFile').value='';
+    $('wkTitle').textContent=id?'تعديل عمل':'عمل جديد'; $('wkErr').textContent='';
+    $('workModal').classList.add('on');
+  }
+  if($('wkSave')) $('wkSave').addEventListener('click',function(){
+    var name=($('wkName').value||'').trim();
+    if(!name){ $('wkErr').textContent='اكتب اسم العمل'; return; }
+    var body={p_token:state.token,p_id:$('wkId').value||null,p_title:name,
+      p_image_url:($('wkImg').value||'').trim()||null,
+      p_price:($('wkPrice').value||'')===''?null:Number($('wkPrice').value),
+      p_sort_order:Number($('wkSort').value||0),p_is_active:$('wkActive').checked};
+    var b=$('wkSave'); b.disabled=true; $('wkErr').textContent='';
+    rpc('api_shop_showcase_save',body)
+      .then(function(){ toast('اتحفظ العمل'); $('workModal').classList.remove('on'); loadWork(); })
+      .catch(function(e){ $('wkErr').textContent=(e&&e.message)||'مش قادر أحفظ'; b.disabled=false; });
+  });
+  if($('wkFile')) $('wkFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    $('wkUp').textContent='بيرفع…';
+    uploadImage(f,function(url,err){
+      if(!url){ $('wkUp').textContent=err||'فشل الرفع'; return; }
+      $('wkImg').value=url; $('wkUp').textContent='اترفعت ✓';
+    });
+  });
 
   boot();
 })();
