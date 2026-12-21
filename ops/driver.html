@@ -263,7 +263,7 @@
     <h1>لوحة المندوب</h1>
     <p>سند · مكتب مشواري</p>
     <div class="fld"><label for="lPhone">الموبايل</label><input class="inp" id="lPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label for="lPass">PIN</label><input class="inp" id="lPass" type="password" inputmode="numeric" placeholder="••••"></div>
+    <div class="fld"><label for="lPass">PIN</label><input class="inp" id="lPass" type="password" inputmode="text" autocomplete="current-password" placeholder="••••"></div>
     <button class="btn or w" id="loginBtn" type="submit">دخول</button>
     <div class="err" id="loginErr"></div>
   </form>
@@ -756,9 +756,9 @@
       '<div class="kv"><span>حالة المكتب</span><b>'+(me.office_duty==='closed'?'المكتب قافل':'المكتب شغال')+'</b></div>'+
       '</div></div>'+
       '<div class="panel"><div class="ph"><h3>تغيير الـPIN</h3></div><div class="pb">'+
-      '<div class="fld"><label>الـPIN الحالي</label><input class="inp" id="acOld" type="password" inputmode="numeric" placeholder="••••"></div>'+
-      '<div class="grid2"><div class="fld"><label>الـPIN الجديد</label><input class="inp" id="acNew" type="password" inputmode="numeric" placeholder="4 أرقام"></div>'+
-      '<div class="fld"><label>تأكيد</label><input class="inp" id="acNew2" type="password" inputmode="numeric" placeholder="تاني"></div></div>'+
+      '<div class="fld"><label>الـPIN الحالي</label><input class="inp" id="acOld" type="password" inputmode="text" autocomplete="current-password" placeholder="••••"></div>'+
+      '<div class="grid2"><div class="fld"><label>الـPIN الجديد</label><input class="inp" id="acNew" type="password" inputmode="text" autocomplete="new-password" placeholder="4 حروف/أرقام"></div>'+
+      '<div class="fld"><label>تأكيد</label><input class="inp" id="acNew2" type="password" inputmode="text" autocomplete="new-password" placeholder="تاني"></div></div>'+
       '<div class="err" id="acErr"></div><button class="btn or w" id="acSave">حفظ</button></div></div>';
     $('acSave').addEventListener('click',function(){
       var o=($('acOld').value||'').trim(), n1=($('acNew').value||'').trim(), n2=($('acNew2').value||'').trim();
