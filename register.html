@@ -305,7 +305,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
         <div class="note warn"><span class="ms">warning</span><div>لو المحل هو اللي بيوصّل، اكتب رسوم التوصيل وأقل قيمة أوردر عشان تظهر للعميل قبل ما يطلب.</div></div>
       </div>
       <div class="grid2" style="margin-top:12px">
-        <div class="f"><label class="lbl">وقت التحضير (دقيقة)</label><input class="inp" data-k="prep_minutes" inputmode="numeric" placeholder="مثال: 20"></div>
+        <div class="f" id="prepWrap"><label class="lbl">وقت التحضير (دقيقة)</label><input class="inp" data-k="prep_minutes" inputmode="numeric" placeholder="مثال: 20"></div>
         <div class="f"><label class="lbl">أقل قيمة أوردر <span class="opt">(اختياري)</span></label><input class="inp" data-k="min_order" inputmode="decimal" placeholder="مثال: 50"></div>
       </div>
     </div>
@@ -425,6 +425,7 @@ var GROUP_ICON={'مطاعم وكافيهات':'restaurant','تسوق ومحلا�
 var KIND={1:'food',2:'food',3:'food',4:'sweets',5:'pharmacy',6:'grocery',7:'grocery',8:'grocery',9:'fashion',10:'fashion',
   11:'electronics',12:'electronics',13:'home',14:'craft',15:'craft',16:'repair',17:'salon',18:'laundry',19:'clinic',20:'clinic',
   21:'edu',22:'cars',23:'gov',24:'books',28:'sweets',29:'shop',30:'shop',31:'salon',32:'shop',33:'shop'};
+var PREP_KINDS={food:1,sweets:1,grocery:1,pharmacy:1};
 var GROUP_KIND={'مطاعم وكافيهات':'food','تسوق ومحلات':'shop','جمال وعناية شخصية':'salon','صحة وطب':'clinic',
   'صيانة وحرفيين':'craft','تعليم وتدريب':'edu','خدمات ومكاتب':'laundry','سيارات ومواصلات':'cars','حكومي ومرافق':'gov'};
 
@@ -638,6 +639,12 @@ function kindOf(cat){
   if(KIND[cat.id])return KIND[cat.id];
   var g=groupName(cat.group_id);
   return GROUP_KIND[g]||'shop';
+}
+function syncPrep(){
+  var w=document.getElementById('prepWrap'); if(!w) return;
+  var need=!!PREP_KINDS[S.kind];
+  w.style.display=need?'':'none';
+  if(!need&&S.prep_minutes!==''){ S.prep_minutes=''; saveSoon(); }
 }
 function groupName(gid){
   for(var i=0;i<TAX.groups.length;i++){if(String(TAX.groups[i].id)===String(gid))return TAX.groups[i].name;}
@@ -996,6 +1003,7 @@ function renderStep(){
   if(S.step===4)syncPay();
   if(S.step===5)renderProducts();
   if(S.step===6)renderReview();
+  syncPrep();
   try{window.scrollTo(0,0);}catch(e){}
 }
 function go(n){
@@ -1015,7 +1023,7 @@ document.addEventListener('click',function(ev){
     S.catName=found?found.name:((FALLBACK.filter(function(f){return String(f[1])===String(id);})[0]||['',''])[0]);
     var nk=found?kindOf(found):'shop';
     if(nk!==S.kind){S.kind=nk;S.extras={};}
-    save();renderActs();
+    save();renderActs();syncPrep();
     if(S.step===0)toast('تمام — دوس «التالي»');
     return;
   }
