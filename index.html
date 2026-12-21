@@ -554,8 +554,8 @@ body.form-open .pill,body.sent-open .pill{display:none}
   var SHOP_TYPES={
     atelier:{prep:false,delivery:false,address:true,label:'أتليه'},
     service:{prep:false,delivery:false,address:true,label:'خدمات'},
-    food:{prep:true,delivery:true,address:false,label:'مطاعم/بقالة'},
-    retail:{prep:false,delivery:true,address:false,label:'ملابس/ريتيّل'}
+    food:{prep:true,delivery:true,address:true,label:'مطاعم/بقالة'},
+    retail:{prep:false,delivery:true,address:true,label:'ملابس/ريتيّل'}
   };
   var CATS=[];
   var catSel=document.getElementById('category');
@@ -741,9 +741,9 @@ body.form-open .pill,body.sent-open .pill{display:none}
     if(leadType==='business' && !c){ err.textContent='اختار القسم'; catSel.focus(); return; }
     var addr=(addrI.value||'').trim().replace(/\s+/g,' ');
     var wa=normPhone(waI.value);
-    if(leadType==='business' && cr && cr.address && addr.length<4){ err.textContent='اكتب عنوان المحل'; addrI.focus(); return; }
+    if(leadType==='business' && cr && addr.length<4){ err.textContent='اكتب عنوان المحل'; addrI.focus(); return; }
     if(leadType==='business' && cr && wa && !/^01[0-9]{9}$/.test(wa)){ err.textContent='رقم الواتساب لازم 11 رقم يبدأ ب 01'; waI.focus(); return; }
-    if(leadType==='business' && cr && cr.address && !wa){ err.textContent='اكتب رقم واتساب التواصل'; waI.focus(); return; }
+    if(leadType==='business' && cr && !wa){ err.textContent='اكتب رقم واتساب التواصل'; waI.focus(); return; }
     err.textContent='';
     submitBtn.disabled=true; submitBtn.style.opacity='.7';
     var brand=(leadType!=='business')?((brandSel.value==='other')?((brandOther.value||'').trim().replace(/\s+/g,' ')):(brandSel.value||'')):'';
@@ -751,7 +751,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
     if(leadType==='business'){
       payload.category_id=c?Number(c.id):null;
       payload.activity_kind=c?(c.activity_kind||''):'';
-      payload.address=(cr&&cr.address)?addr:null;
+      payload.address=addr||null;
       payload.whatsapp=wa||null;
       payload.prep_minutes=(cr&&cr.prep)?(Number(prepI.value)||0):null;
       payload.min_order=(cr&&cr.delivery)?(Number(minI.value)||0):null;
