@@ -691,7 +691,7 @@
     <label for="accPhone">رقم الموبايل (بيدخل بيه)</label>
     <input id="accPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
     <label for="accPass">كلمة السر</label>
-    <input id="accPass" dir="ltr" placeholder="6 حروف أو أرقام على الأقل">
+    <input id="accPass" type="password" inputmode="text" autocomplete="new-password" dir="ltr" placeholder="6 حروف أو أرقام على الأقل">
     <div class="muted" style="font-size:11.5px;margin:6px 2px 0;line-height:1.7">ابعت الرقم وكلمة السر لصاحب المحل، وهو يدخل بيهم من sanad7amoo.github.io/ops/shop.html</div>
     <div id="accActiveWrap" class="hide">
       <label for="accActive">حالة الحساب</label>
@@ -841,8 +841,8 @@
         </select></div>
     </div>
     <div class="grid2">
-      <div><label for="stPin" id="stPinLbl">PIN الدخول (4 لـ 8 أرقام)</label>
-        <input id="stPin" inputmode="numeric" dir="ltr" maxlength="8" placeholder="••••" autocomplete="off"></div>
+      <div><label for="stPin" id="stPinLbl">كلمة الدخول (4 حروف/أرقام على الأقل)</label>
+        <input id="stPin" type="text" inputmode="text" dir="ltr" placeholder="••••" autocomplete="off"></div>
       <div><label>&nbsp;</label><button class="btn soft" id="stPinGen" type="button" style="width:100%">ولّد PIN</button></div>
     </div>
     <p class="sub" id="stPinHint" style="margin-top:-4px">الـPIN ده اللي المستخدم بيدخل بيه. هيتعرض لك مرة واحدة بعد الحفظ.</p>
@@ -4441,7 +4441,7 @@
     $('stRole').value=s?s.role:'driver';
     $('stActive').value=s?(s.is_active?'1':'0'):'1';
     $('stPin').value='';
-    $('stPinLbl').textContent=s?'PIN جديد (سيبه فاضي لو مش عايز تغيّره)':'PIN الدخول (4 لـ 8 أرقام)';
+    $('stPinLbl').textContent=s?'كلمة دخول جديدة (سيبه فاضي لو مش عايز تغيّره)':'كلمة الدخول (4 حروف/أرقام على الأقل)';
     $('stPinHint').textContent=s
       ? (s.pin_set?'الحساب عنده PIN. لو كتبت واحد جديد هيستبدله.':'الحساب ده من غير PIN ومش هيعرف يدخل — اضغط «ولّد PIN» أو اكتب واحد.')
       : 'الـPIN ده اللي المستخدم بيدخل بيه. هيتعرض لك مرة واحدة بعد الحفظ.';
@@ -4454,7 +4454,7 @@
     if(!$('stName').value.trim()){ err.textContent='اكتب الاسم'; return; }
     var pin=($('stPin').value||'').trim();
     if(!setState.edit && !pin){ err.textContent='الـPIN مطلوب للمستخدم الجديد'; return; }
-    if(pin && !/^[0-9]{4,8}$/.test(pin)){ err.textContent='الـPIN لازم 4 لـ 8 أرقام'; return; }
+    if(pin && pin.length<4){ err.textContent='كلمة الدخول لازم 4 حروف/أرقام على الأقل'; return; }
     var btn=$('stSaveBtn'); btn.disabled=true; btn.textContent='بيحفظ…';
     var nm=$('stName').value.trim();
     rpc('api_admin_staff_save2',{p_token:state.token,p_id:setState.edit,p_name:nm,
