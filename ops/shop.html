@@ -227,9 +227,6 @@
 
   @media (max-width:760px){
     .dtbl td:last-child{display:flex;flex-direction:column;gap:5px;align-items:stretch}
-    .dtbl td:last-child .btn{width:100
-  @media (max-width:760px){
-    .dtbl td:last-child{display:flex;flex-direction:column;gap:5px;align-items:stretch}
     .dtbl td:last-child .btn{width:100%}
     .dtbl td b{font-size:13px}
   }
@@ -247,6 +244,8 @@
   .ogact{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
   .oitems{margin-top:8px;display:flex;flex-direction:column;gap:6px}
   .oitem{display:flex;align-items:center;gap:8px;background:#F8FAFF;border:1px solid #EDF1F9;border-radius:10px;padding:6px 8px}
+  .oitem>*:nth-child(2){flex:1 1 auto;min-width:0}
+  .oitem img,.oitem .ph2{flex:0 0 auto}
   .oitem img{width:34px;height:34px;border-radius:8px;object-fit:cover}
   .oitem .ph2{width:34px;height:34px;border-radius:8px;background:#EAF0FA}
   .oitem .nm{font-size:13px;font-weight:700}
