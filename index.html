@@ -440,6 +440,44 @@ body.form-open .pill,body.sent-open .pill{display:none}
       <label for="activity">النشاط <span style="opacity:.6;font-weight:700">(اختياري)</span></label>
       <input id="activity" type="text" maxlength="40" placeholder="مثال: كافيه / صيدلية / سوبر ماركت">
     </div>
+    <div class="fld" id="catFld" style="display:none">
+      <label for="category">القسم</label>
+      <div class="selwrap">
+        <select id="category" class="ph"><option value="" selected>اختار القسم</option></select>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="fld" id="addrFld" style="display:none">
+      <label for="addr">العنوان / الموقع</label>
+      <input id="addr" type="text" maxlength="120" placeholder="مثال: شارع الجمهورية، سمسطا">
+    </div>
+    <div class="fld" id="waFld" style="display:none">
+      <label for="wa">رقم واتساب التواصل</label>
+      <input id="wa" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx">
+    </div>
+    <div class="fld" id="prepFld" style="display:none">
+      <label for="prep">وقت التحضير (دقيقة)</label>
+      <input id="prep" type="number" min="0" max="240" inputmode="numeric" placeholder="20">
+    </div>
+    <div class="fld" id="minFld" style="display:none">
+      <label for="minOrder">الحد الأدنى للطلب (ج)</label>
+      <input id="minOrder" type="number" min="0" max="5000" inputmode="numeric" placeholder="50">
+    </div>
+    <div class="fld" id="feeFld" style="display:none">
+      <label for="fee">رسوم التوصيل (ج)</label>
+      <input id="fee" type="number" min="0" max="500" inputmode="numeric" placeholder="15">
+    </div>
+    <div class="fld" id="byFld" style="display:none">
+      <label for="deliveryBy">التوصيل بواسطة</label>
+      <div class="selwrap">
+        <select id="deliveryBy" class="ph">
+          <option value="" selected>اختار</option>
+          <option value="office">مكتب مشواري</option>
+          <option value="shop">المحل نفسه</option>
+        </select>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
     <p class="err" id="err"></p>
     <button class="btn btn-pr btn-submit" type="submit" id="submitBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg>
@@ -511,6 +549,83 @@ body.form-open .pill,body.sent-open .pill{display:none}
   var actFld=document.getElementById('actFld');
   var brandFld=document.getElementById('brandFld');
   var leadType='user';
+
+  /* ---------- قواعد الأقسام: مكان واحد بيحكم كل الحقول ---------- */
+  var SHOP_TYPES={
+    atelier:{prep:false,delivery:false,address:true,label:'أتليه'},
+    service:{prep:false,delivery:false,address:true,label:'خدمات'},
+    food:{prep:true,delivery:true,address:false,label:'مطاعم/بقالة'},
+    retail:{prep:false,delivery:true,address:false,label:'ملابس/ريتيّل'}
+  };
+  var CATS=[];
+  var catSel=document.getElementById('category');
+  var addrI=document.getElementById('addr');
+  var waI=document.getElementById('wa');
+  var prepI=document.getElementById('prep');
+  var minI=document.getElementById('minOrder');
+  var feeI=document.getElementById('fee');
+  var bySel=document.getElementById('deliveryBy');
+  function typeOf(c){
+    if(!c) return null;
+    if((c.name||'').indexOf('تيل')>=0) return 'atelier';
+    var k=(c.activity_kind||'').toLowerCase();
+    if(k==='food') return 'food';
+    if(k==='clothing'||k==='clothes'||k==='retail') return 'retail';
+    if(k==='service'||k==='services') return 'service';
+    return 'retail';
+  }
+  function curCat(){
+    for(var i=0;i<CATS.length;i++){ if(String(CATS[i].id)===catSel.value) return CATS[i]; }
+    return null;
+  }
+  function showFld(id,on){ var el=document.getElementById(id); if(el) el.style.display=on?'':'none'; }
+  function applyFields(){
+    var biz=(leadType==='business');
+    var c=curCat(), t=typeOf(c), r=t?SHOP_TYPES[t]:null;
+    showFld('catFld',biz);
+    showFld('addrFld',biz&&!!(r&&r.address));
+    showFld('waFld',biz&&!!r);
+    showFld('prepFld',biz&&!!(r&&r.prep));
+    showFld('minFld',biz&&!!(r&&r.delivery));
+    showFld('feeFld',biz&&!!(r&&r.delivery));
+    showFld('byFld',biz&&!!(r&&r.delivery));
+  }
+  catSel.addEventListener('change',function(){
+    catSel.className=catSel.value?'':'ph';
+    applyFields();
+  });
+  (function loadCats(){
+    var base='https://gqpaeycopasvkyqziivt.supabase.co';
+    var H={'apikey':LEADS.key,'Authorization':'Bearer '+LEADS.key};
+    fetch(base+'/rest/v1/categories?select=id,name,activity_kind&order=id',{headers:H})
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(rows){
+        CATS=(rows||[]).filter(function(c){ return c && c.name; });
+        var html='<option value="" selected>اختار القسم</option>';
+        for(var i=0;i<CATS.length;i++){
+          html+='<option value="'+CATS[i].id+'">'+CATS[i].name+'</option>';
+        }
+        catSel.innerHTML=html;
+        applyFields();
+      })
+      .catch(function(){
+        CATS=[{id:49,name:'أتليه',activity_kind:'service'},
+              {id:1,name:'مطاعم',activity_kind:'food'},
+              {id:3,name:'كافيهات',activity_kind:'food'},
+              {id:7,name:'بقالة',activity_kind:'food'},
+              {id:6,name:'سوبر ماركت',activity_kind:'food'},
+              {id:9,name:'ملابس',activity_kind:'clothing'},
+              {id:11,name:'موبايلات وإكسسوارات',activity_kind:'retail'},
+              {id:17,name:'كوافير',activity_kind:'service'}];
+        var html2='<option value="" selected>اختار القسم</option>';
+        for(var j=0;j<CATS.length;j++){
+          html2+='<option value="'+CATS[j].id+'">'+CATS[j].name+'</option>';
+        }
+        catSel.innerHTML=html2;
+        applyFields();
+      });
+  })();
+
   function setType(t){
     leadType=(t==='business')?'business':'user';
     var bs=seg.getElementsByTagName('button');
@@ -527,6 +642,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
     if(fh) fh.textContent=(leadType==='business')?'سجّل محلك':'انضم كمختبر';
     if(fs) fs.textContent=(leadType==='business')?'سيب بياناتك وهنكلمك نجهز صفحة محلك':'سيب بياناتك وهنبعتلك أول نسخة تجربها';
     shopI.classList.remove('bad');
+    try{ applyFields(); }catch(e){}
   }
   seg.addEventListener('click',function(e){
     var b=e.target;
@@ -621,10 +737,28 @@ body.form-open .pill,body.sent-open .pill{display:none}
     if(name.length<2){ err.textContent='اكتب اسمك الأول'; nameI.classList.add('bad'); nameI.focus(); return; }
     if(!/^01[0-9]{9}$/.test(phone)){ err.textContent='اكتب رقم موبايل مصري صحيح (11 رقم يبدأ ب 01)'; phoneI.classList.add('bad'); phoneI.focus(); return; }
     if(leadType==='business' && shop.length<2){ err.textContent='اكتب اسم المحل أو النشاط'; shopI.classList.add('bad'); shopI.focus(); return; }
+    var c=curCat(), ct=typeOf(c), cr=ct?SHOP_TYPES[ct]:null;
+    if(leadType==='business' && !c){ err.textContent='اختار القسم'; catSel.focus(); return; }
+    var addr=(addrI.value||'').trim().replace(/\s+/g,' ');
+    var wa=normPhone(waI.value);
+    if(leadType==='business' && cr && cr.address && addr.length<4){ err.textContent='اكتب عنوان المحل'; addrI.focus(); return; }
+    if(leadType==='business' && cr && wa && !/^01[0-9]{9}$/.test(wa)){ err.textContent='رقم الواتساب لازم 11 رقم يبدأ ب 01'; waI.focus(); return; }
+    if(leadType==='business' && cr && cr.address && !wa){ err.textContent='اكتب رقم واتساب التواصل'; waI.focus(); return; }
     err.textContent='';
     submitBtn.disabled=true; submitBtn.style.opacity='.7';
     var brand=(leadType!=='business')?((brandSel.value==='other')?((brandOther.value||'').trim().replace(/\s+/g,' ')):(brandSel.value||'')):'';
-    LEADS.save({name:name, phone:phone, business_name:shop, lead_type:leadType, device_brand:brand}).then(function(){
+    var payload={name:name, phone:phone, business_name:shop, lead_type:leadType, device_brand:brand};
+    if(leadType==='business'){
+      payload.category_id=c?Number(c.id):null;
+      payload.activity_kind=c?(c.activity_kind||''):'';
+      payload.address=(cr&&cr.address)?addr:null;
+      payload.whatsapp=wa||null;
+      payload.prep_minutes=(cr&&cr.prep)?(Number(prepI.value)||0):null;
+      payload.min_order=(cr&&cr.delivery)?(Number(minI.value)||0):null;
+      payload.delivery_fee=(cr&&cr.delivery)?(Number(feeI.value)||0):null;
+      payload.delivery_by=(cr&&cr.delivery)?(bySel.value||null):null;
+    }
+    LEADS.save(payload).then(function(){
       persist({name:name, phone:phone, shop:shop, activity:activity, brand:brand, type:leadType, ts:Date.now()});
       submitBtn.disabled=false; submitBtn.style.opacity='';
       showSent(leadType);
