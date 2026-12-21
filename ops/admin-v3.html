@@ -457,6 +457,9 @@
           <button class="tab" data-tab="reqs">
             <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>
             طلبات المحلات <span class="cnt hide" id="cntReqs"></span></button>
+          <button class="tab" data-tab="apps">
+            <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/></svg>
+            طلبات التسجيل <span class="cnt hide" id="cntApps"></span></button>
           <button class="tab" data-tab="tax">
             <svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
             الأقسام والمناطق</button>
@@ -550,6 +553,7 @@
     <div id="vHome"></div>
     <div id="vShops" class="hide"></div>
     <div id="vReqs" class="hide"></div>
+    <div id="vApps" class="hide"></div>
     <div id="vVerify" class="hide"></div>
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
@@ -574,7 +578,11 @@
 </div>
 
 <!-- ===== modals ===== -->
-<div class="modal" id="shopModal">
+<div class="modal" id="shopModal"><div class="modal" id="appModal">
+  <div class="sheet" id="appSheet"></div>
+</div>
+
+
   <div class="sheet">
     <h3 id="shopTitle">محل جديد</h3>
     <p class="sub">بيانات المحل زي ما تظهر في التطبيق</p>
@@ -1217,6 +1225,8 @@
     if(state.tab==='tax') loadTax();
     if(state.tab==='zones') loadZones();
     if(state.tab==='reqs') loadReqs();
+    if(state.tab==='apps') appLoad();
+    if(state.tab==='home') appBadge();
     if(state.tab==='rate') loadRate();
     if(state.tab==='offers') loadOffers();
     if(state.tab==='verify') loadVerify();
@@ -1829,6 +1839,169 @@
     rpc('api_admin_shop_lead_done',{p_token:state.token,p_id:b.getAttribute('data-done')})
       .then(function(){ loadReqs(); })
       .catch(function(e){ alert(e.message); b.disabled=false; b.textContent='تم'; });
+  });
+
+  var appBadgeT=0;
+  function appBadge(){
+    var now=Date.now(); if(now-appBadgeT<60000) return; appBadgeT=now;
+    rpc('api_admin_shop_apps',{p_token:state.token,p_status:'new',p_city:null}).then(function(rows){
+      var n=(rows||[]).length, b=$('cntApps'); if(b){ b.textContent=num(n); b.classList.toggle('hide',!n); }
+    }).catch(function(){});
+  }
+
+  /* ---------- shop applications: full registration form ---------- */
+  var appRows=[], appFilter='';
+  var APP_ST={new:['جديد','#FFF1E2','#B4610F'],reviewing:['قيد المراجعة','#EAF1FF','#2B54B5'],accepted:['مقبول','#E7F7EF','#128050'],rejected:['مرفوض','#FDECEC','#B4232B']};
+  var APP_XL={options:'إضافات/أحجام على الأصناف',advance:'الطلب المسبق',seats:'عدد الترابيزات',family:'وجبات عائلية',
+    occasions:'تورتات ومناسبات',cold:'توصيل مبرّد',substitute:'بديل لو المنتج مش موجود',shelves:'عدد الأقسام',
+    wholesale:'أسعار جملة',prescription:'استقبال روشتة',fast:'توصيل سريع',night:'خدمة ليلية',insurance:'تأمين/كارت طبي',
+    sizes:'المقاسات',brands:'الماركات',audience:'لمين',returns:'الاستبدال والاسترجاع',dims:'مقاسات وأبعاد',
+    assembly:'تركيب',assembly_fee:'رسوم التركيب',big:'منتجات كبيرة/نقل',warranty:'الضمان',install:'تركيب وتشغيل',
+    used:'مستعمل/مجدد',school:'كتب مدرسية',print:'طباعة وتصوير',visit:'خدمة في مكان العميل',area:'نطاق الخدمة',
+    quote:'سعر بعد المعاينة',emergency:'طوارئ 24 ساعة',booking:'حجز مسبق',home:'خدمة في البيت',bridal:'عرايس ومناسبات',
+    home_visit:'زيارة منزلية',wait:'مدة الكشف',online:'أونلاين',groups:'مجموعات',levels:'المراحل',types:'أنواع الخدمة',
+    pickup:'استلام وتسليم',tow:'ونش/إنقاذ',docs:'المستندات المطلوبة',appt:'حجز موعد',express:'خدمة سريعة',iron:'كي وترتيب'};
+  function appPill(s){var a=APP_ST[s]||['—','#EEF1F7','#6B7488'];return '<span class="pill" style="background:'+a[1]+';color:'+a[2]+'">'+a[0]+'</span>';}
+  function appLoad(){
+    var box=$('vApps'); box.innerHTML='<div class="empty">بيحمّل…</div>';
+    rpc('api_admin_shop_apps',{p_token:state.token,p_status:null,p_city:null}).then(function(rows){
+      appRows=rows||[];
+      var newN=appRows.filter(function(r){return r.status==='new';}).length;
+      var b=$('cntApps'); if(b){ b.textContent=num(newN); b.classList.toggle('hide',!newN); }
+      var list=appFilter?appRows.filter(function(r){return r.status===appFilter;}):appRows;
+      var h='<div class="card"><h3>طلبات التسجيل الكاملة <span class="muted">('+num(list.length)+')</span></h3>'+
+        '<p class="muted" style="margin:2px 2px 8px">الطلبات اللي جاية من صفحة «سجّل محلك» الجديدة: بيانات المحل + الموقع + المواعيد + الدفع + المنيو.</p>'+
+        '<div class="obar" style="margin:6px 0 8px;flex-wrap:wrap">'+
+        [['','الكل ('+num(appRows.length)+')'],['new','جديد ('+num(newN)+')'],['reviewing','قيد المراجعة'],['accepted','مقبول'],['rejected','مرفوض']].map(function(f){
+          return '<button class="otab'+(appFilter===f[0]?' on':'')+'" data-appf="'+f[0]+'">'+f[1]+'</button>';
+        }).join('')+'</div>'+
+        (list.length? list.map(appCard).join('') : '<div class="empty">مفيش طلبات في الحالة دي</div>')+
+        '</div>';
+      box.innerHTML=h;
+    }).catch(function(e){ box.innerHTML='<div class="empty">مش قادر أجيب الطلبات<br><small>'+esc(e.message)+'</small></div>'; });
+  }
+  function appCard(r){
+    var meta=[r.activity,r.owner_name,r.phone,new Date(r.created_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})]
+      .filter(Boolean).map(function(x){return esc(x);}).join(' · ');
+    return '<div style="display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid #F1F4F9;align-items:center">'+
+      '<div style="width:44px;height:44px;border-radius:12px;background:#EEF1F7;overflow:hidden;flex:0 0 auto">'+
+        (r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'')+'</div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="display:flex;gap:8px;align-items:center"><div style="font-weight:800;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.shop_name||'محل')+'</div>'+appPill(r.status)+'</div>'+
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+meta+'</div>'+
+      '</div>'+
+      '<button class="btn sm soft" style="flex:0 0 auto" data-appopen="'+esc(r.id)+'">فتح</button>'+
+    '</div>';
+  }
+  function appRow(k,v,full){
+    if(v===null||v===undefined||v==='') return '';
+    return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #F6F8FC;font-size:13px">'+
+      '<div style="flex:0 0 40%;color:#6B7488;font-weight:700">'+esc(k)+'</div>'+
+      '<div style="flex:1;color:#0E1A33;font-weight:700;word-break:break-word">'+v+'</div></div>';
+  }
+  function appSec(t){ return '<h4 style="margin:16px 0 4px;font-size:13.5px;color:var(--navy);font-weight:800">'+t+'</h4>'; }
+  function appOpen(id){
+    rpc('api_admin_shop_app',{p_token:state.token,p_id:id}).then(function(a){ appSheet(a); })
+      .catch(function(e){ alert(e.message||'مش قادر أفتح الطلب'); });
+  }
+  function appSheet(a){
+    var DAYS=[['6','السبت'],['0','الأحد'],['1','الاثنين'],['2','الثلاثاء'],['3','الأربعاء'],['4','الخميس'],['5','الجمعة']];
+    var h='<h3>'+esc(a.shop_name||'محل')+' '+appPill(a.status)+'</h3>'+
+      '<p class="sub">'+esc(a.code||'')+' · '+new Date(a.created_at).toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</p>';
+    if(a.logo_url||a.cover_url){
+      h+='<div style="display:flex;gap:8px;margin:4px 0 8px">'+
+        (a.logo_url?'<img src="'+esc(a.logo_url)+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid #E4EAF4">':'')+
+        (a.cover_url?'<img src="'+esc(a.cover_url)+'" alt="" style="width:150px;height:64px;border-radius:14px;object-fit:cover;border:1px solid #E4EAF4">':'')+'</div>';
+    }
+    h+=appSec('بيانات المحل');
+    h+=appRow('النشاط',esc(a.activity||''));
+    h+=appRow('اسم المحل',esc(a.shop_name||''));
+    h+=appRow('صاحب المحل',esc(a.owner_name||''));
+    h+=appRow('الموبايل',a.phone?'<a href="tel:'+esc(a.phone)+'" dir="ltr">'+esc(a.phone)+'</a>':'');
+    h+=appRow('واتساب',a.whatsapp?'<a href="https://wa.me/2'+esc(a.whatsapp)+'" target="_blank" rel="noopener" dir="ltr">'+esc(a.whatsapp)+'</a>':'');
+    h+=appRow('الوصف',esc(a.description||''));
+    h+=appSec('الموقع والتوصيل');
+    h+=appRow('العنوان',esc(a.address||''));
+    h+=appRow('اللوكيشن',a.lat?'<a href="https://maps.google.com/?q='+a.lat+','+a.lon+'" target="_blank" rel="noopener" dir="ltr">'+a.lat+', '+a.lon+'</a>':'');
+    h+=appRow('منطقة التوصيل',esc(a.zone_name||''));
+    h+=appRow('مين بيوصّل',a.delivery_by==='shop'?'المحل بنفسه':'مكتب مشواري');
+    h+=appRow('رسوم التوصيل',a.delivery_fee!=null?esc(a.delivery_fee)+' ج':'');
+    h+=appRow('أقل أوردر',a.min_order!=null?esc(a.min_order)+' ج':'');
+    h+=appRow('وقت التحضير',a.prep_minutes!=null?esc(a.prep_minutes)+' دقيقة':'');
+    var H=a.hours||{},hrs='';
+    DAYS.forEach(function(d){ var v=H[d[0]]; if(!v) return;
+      hrs+='<div style="font-size:12.5px;padding:2px 0"><b>'+d[1]+':</b> '+(v.closed?'مقفول':esc(v.open||'')+' — '+esc(v.close||''))+'</div>'; });
+    h+=appSec('المواعيد');
+    h+='<div style="padding:2px 0 6px">'+(hrs||'<span class="muted">مفيش</span>')+'</div>';
+    var P=a.pay||{},pl=[];
+    if(P.cash)pl.push('كاش');
+    if(P.instapay)pl.push('إنستاباي'+(P.instapay_handle?' ('+P.instapay_handle+')':''));
+    if(P.wallet)pl.push('محفظة'+(P.wallet_provider?' '+P.wallet_provider:'')+(P.wallet_number?' '+P.wallet_number:''));
+    h+=appRow('طرق الدفع',esc(pl.join(' · ')));
+    var X=a.extras||{},xk=Object.keys(X),any=false;
+    if(xk.length){
+      var xh='';
+      xk.forEach(function(k){
+        var v=X[k]; if(v===false||v===''||v===null) return;
+        if(Array.isArray(v)&&!v.length) return;
+        any=true;
+        xh+=appRow(APP_XL[k]||k,esc(Array.isArray(v)?v.join('، '):(v===true?'أيوه':v)));
+      });
+      if(any){ h+=appSec('تفاصيل النشاط'); h+=xh; }
+    }
+    var prods=a.products||[];
+    if(prods.length){
+      h+=appSec('المنيو / المنتجات ('+num(prods.length)+' قسم)');
+      prods.forEach(function(c){
+        var items=c.items||[];
+        h+='<div style="margin:6px 0 10px"><div style="font-weight:800;font-size:13px;color:var(--navy)">'+esc(c.name||'من غير قسم')+' <span class="muted">('+num(items.length)+')</span></div>';
+        items.forEach(function(it){
+          h+='<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #F6F8FC">'+
+            (it.image?'<img src="'+esc(it.image)+'" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover">':'')+
+            '<div style="flex:1;font-size:12.5px"><b>'+esc(it.name||'')+'</b>'+(it.desc?' <span class="muted">· '+esc(it.desc)+'</span>':'')+
+            ((it.extras&&it.extras.length)?'<div class="muted">إضافات: '+it.extras.map(function(x){return esc(x.name)+(x.price?' ('+esc(x.price)+')':'');}).join(' · ')+'</div>':'')+'</div>'+
+            '<div style="font-size:12.5px;font-weight:800;color:var(--orange)">'+(it.price!=null?esc(it.price)+' ج':'—')+'</div></div>';
+        });
+        h+='</div>';
+      });
+    }
+    if(a.note)h+=appSec('ملاحظة صاحب المحل')+'<div style="font-size:13px;padding:4px 0">'+esc(a.note)+'</div>';
+    if(a.admin_note)h+=appSec('ملاحظة الإدارة')+'<div style="font-size:13px;padding:4px 0">'+esc(a.admin_note)+'</div>';
+    h+='<label style="display:block;margin-top:14px">ملاحظة الإدارة</label>'+
+      '<textarea id="appNote" placeholder="مثال: كلمناه، مستني الصور">'+esc(a.admin_note||'')+'</textarea>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+
+      [['new','جديد'],['reviewing','قيد المراجعة'],['accepted','مقبول'],['rejected','مرفوض']].map(function(s){
+        return '<button class="btn sm '+(a.status===s[0]?'primary':'soft')+'" data-appst="'+s[0]+'">'+s[1]+'</button>';
+      }).join('')+'</div>'+
+      '<div class="foot"><button class="btn soft" id="appClose">إغلاق</button>'+
+      '<button class="btn primary" id="appMake">إنشاء محل من الطلب</button></div>';
+    var sh=$('appSheet');
+    sh.innerHTML=h;
+    sh.setAttribute('data-id',a.id);
+    $('appModal').classList.add('on');
+    $('appClose').addEventListener('click',function(){ $('appModal').classList.remove('on'); });
+    $('appMake').addEventListener('click',function(){
+      if(!confirm('هيتعمل محل جديد في التطبيق من الطلب ده، وتتحوّل حالته لمقبول. تمام؟')) return;
+      var b=$('appMake'); b.disabled=true; b.textContent='بيعمل…';
+      rpc('api_admin_shop_app_to_business',{p_token:state.token,p_id:a.id})
+        .then(function(r){ toast('اتعمل المحل ✓'); $('appModal').classList.remove('on'); appLoad(); })
+        .catch(function(e){ alert(e.message||'مش قادر أعمل المحل'); b.disabled=false; b.textContent='إنشاء محل من الطلب'; });
+    });
+    sh.querySelectorAll('[data-appst]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var st=btn.getAttribute('data-appst');
+        var note=$('appNote')?$('appNote').value:'';
+        rpc('api_admin_shop_app_status',{p_token:state.token,p_id:a.id,p_status:st,p_note:note})
+          .then(function(){ toast('اتغيرت الحالة'); $('appModal').classList.remove('on'); appLoad(); })
+          .catch(function(e){ alert(e.message||'مش قادر أغيّر الحالة'); });
+      });
+    });
+  }
+  document.addEventListener('click',function(ev){
+    var f=ev.target.closest('[data-appf]');
+    if(f){ appFilter=f.getAttribute('data-appf'); appLoad(); return; }
+    var o=ev.target.closest('[data-appopen]');
+    if(o){ appOpen(o.getAttribute('data-appopen')); return; }
   });
 
   /* ---------- ratings ---------- */
