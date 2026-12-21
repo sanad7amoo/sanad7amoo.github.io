@@ -234,6 +234,34 @@
     .dtbl td b{font-size:13px}
   }
 
+  /* ---------- محرر الخيارات والإضافات ---------- */
+  .mbox.wide{max-width:760px}
+  .ophead{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;
+    background:#F7F9FE;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+  .ophead b{font-size:14.5px}
+  .opsw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#3B4A66;cursor:pointer}
+  .opsw input{width:17px;height:17px;accent-color:var(--orange)}
+  .ogcard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
+  .oghead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .oghead b{font-size:14px}
+  .ogact{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .oitems{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .oitem{display:flex;align-items:center;gap:8px;background:#F8FAFF;border:1px solid #EDF1F9;border-radius:10px;padding:6px 8px}
+  .oitem img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+  .oitem .ph2{width:34px;height:34px;border-radius:8px;background:#EAF0FA}
+  .oitem .nm{font-size:13px;font-weight:700}
+  .oitem .pr{font-size:11.5px;color:#61708C}
+  .oitem .acts{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .opform{background:#F7F9FE;border:1px dashed #C9D6EE;border-radius:14px;padding:12px;margin-bottom:12px}
+  .opform h4{margin:0 0 10px;font-size:13.5px;font-weight:800;color:var(--navy)}
+  .opchk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#3B4A66;margin:4px 0 10px}
+  .opchk input{width:17px;height:17px;accent-color:var(--orange)}
+  .pairrow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #F1F4FA}
+  .pairrow .nm{font-size:13px;font-weight:700}
+  .pairrow .ord{margin-inline-start:auto;display:flex;gap:4px;align-items:center}
+  .pairrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
+  .opsub{font-size:12px;color:#61708C;margin:2px 0 8px}
+
 </style>
 </head>
 <body>
@@ -326,6 +354,12 @@
     <div class="err" id="pmErr"></div>
   </div>
   <div class="mfoot"><button class="btn soft" data-close="prodModal">إلغاء</button><button class="btn or" id="pmSave">حفظ</button></div>
+</div></div>
+
+<div class="modal" id="optModal"><div class="mbox wide">
+  <div class="mhead"><h3 id="opTitle">الخيارات والإضافات</h3><button class="x" data-close="optModal"><svg viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg></button></div>
+  <div class="mbody" id="opBody"></div>
+  <div class="mfoot"><button class="btn soft" data-close="optModal">إغلاق</button></div>
 </div></div>
 
 <div class="modal" id="replyModal"><div class="mbox">
@@ -496,7 +530,7 @@
 
   function tabFromHash(){ var h=(location.hash||'').replace(/^#/,'').split('?')[0]; return HASH_TAB[h]||null; }
   function closeDrawer(){ $('side').classList.remove('open'); $('scrim').classList.remove('on'); }
-  function openModalId(){ var ids=['orderModal','prodModal','replyModal','offerModal','couponModal','catModal'];
+  function openModalId(){ var ids=['orderModal','prodModal','optModal','replyModal','offerModal','couponModal','catModal'];
     for(var i=0;i<ids.length;i++){ var el=$(ids[i]); if(el&&el.classList.contains('on')) return ids[i]; } return null; }
   function applyTab(t,noHist){
     if(!TAB_HASH[t]) return;
@@ -897,12 +931,15 @@
               '<td class="hide-sm">'+esc(p.category_name||'—')+'</td>'+
               '<td class="num">'+price+'</td><td>'+st+'</td>'+
               '<td style="white-space:nowrap"><button class="btn soft sm" data-pedt="'+esc(p.id)+'">تعديل</button> '+
+                '<button class="btn soft sm" data-popt="'+esc(p.id)+'">الخيارات</button> '+
                 '<button class="btn soft sm" data-pav="'+esc(p.id)+'">'+(p.is_active?'إخفاء':'إظهار')+'</button> '+
                 '<button class="btn soft sm" data-psold="'+esc(p.id)+'">'+(p.sold_out?'متوفر':'خلص')+'</button> '+
                 '<button class="btn danger sm" data-parc="'+esc(p.id)+'">أرشفة</button></td></tr>';
           }).join('')+'</tbody></table>';
         [].forEach.call(L.querySelectorAll('[data-pedt]'),function(b){
           b.addEventListener('click',function(){ openProd(b.getAttribute('data-pedt')); }); });
+        [].forEach.call(L.querySelectorAll('[data-popt]'),function(b){
+          b.addEventListener('click',function(){ openOptions(b.getAttribute('data-popt')); }); });
         [].forEach.call(L.querySelectorAll('[data-pav]'),function(b){
           b.addEventListener('click',function(){
             var id=b.getAttribute('data-pav');
@@ -1345,6 +1382,243 @@
         .catch(function(e){ $('stErr').textContent=(e&&e.message)||'مش قادر أغيّر'; })
         .then(function(){ b.disabled=false; });
     });
+  }
+
+  /* ================= الخيارات والإضافات (شيت «قابل للتخصيص») ================= */
+  var opt={pid:null,data:null,gform:null,iform:null,pairs:[]};
+
+  function openOptions(pid){
+    opt.pid=pid; opt.data=null; opt.gform=null; opt.iform=null; opt.pairs=[];
+    $('opBody').innerHTML='<div class="skel"></div><div class="skel"></div>';
+    $('optModal').classList.add('on');
+    loadOptions();
+  }
+
+  function loadOptions(){
+    rpc('api_shop_product_options',{p_token:state.token,p_product_id:opt.pid}).then(function(d){
+      opt.data=d||{};
+      opt.pairs=((opt.data.pairs)||[]).map(function(x){ return x.id; });
+      renderOptions();
+    }).catch(function(e){
+      $('opBody').innerHTML='<div class="empty">'+esc((e&&e.message)||'مش قادر أجيب الخيارات')+'</div>';
+    });
+  }
+
+  function renderOptions(){
+    var d=opt.data||{}, p=d.product||{}, gs=d.groups||[];
+    var pr=state.prods.filter(function(x){ return x.id===opt.pid; })[0]||{};
+    var nm=p.name||pr.name||'', price=(p.price!=null?p.price:pr.price);
+    var h='';
+    h+='<div class="ophead"><div><b>'+esc(nm)+'</b><div class="opsub">'+egp(price||0)+' · الخيارات دي بتظهر للعميل في شيت «قابل للتخصيص»</div></div>'+
+       '<label class="opsw"><input type="checkbox" id="opCustom"'+(p.customizable?' checked':'')+'> المنتج قابل للتخصيص</label></div>';
+    if(opt.gform) h+=groupFormHtml();
+    if(opt.iform) h+=itemFormHtml();
+    h+='<div id="opGroups">'+(gs.length?gs.map(groupCard).join(''):
+      '<div class="empty" style="margin:6px 0">مفيش مجموعات لسه — ضيف مجموعة «اختيارات سريعة» (زي الحجم) أو «إضافات» (زي الجبنة والبطاطس).</div>')+'</div>';
+    h+='<button class="btn or w" id="opAddGroup" style="margin-top:10px">+ مجموعة جديدة</button>';
+    h+=pairsHtml();
+    $('opBody').innerHTML=h;
+    bindOptions();
+  }
+
+  function groupCard(g){
+    var items=g.items||[];
+    var h='<div class="ogcard">';
+    h+='<div class="oghead"><b>'+esc(g.name)+'</b>';
+    h+='<span class="pill">'+(g.kind==='extra'?'إضافات':'اختيارات سريعة')+'</span>';
+    h+='<span class="pill">'+(g.selection==='multi'?'متعدد':'واحد بس')+'</span>';
+    h+='<span class="pill '+(g.is_required?'warn':'off')+'">'+(g.is_required?'إجباري':'اختياري')+'</span>';
+    h+='<span class="pill off">'+(g.selection==='multi'?((g.min_select||0)+'–'+(g.max_select||'∞')):((g.is_required?'1':'0')+'–1'))+'</span>';
+    h+='<span class="pill '+(g.is_active?'on':'off')+'">'+(g.is_active?'مفعّل':'موقوف')+'</span>';
+    h+='<div class="ogact"><button class="btn soft sm" data-gedt="'+esc(g.id)+'">تعديل</button>'+
+       '<button class="btn soft sm" data-iadd="'+esc(g.id)+'">+ عنصر</button>'+
+       '<button class="btn danger sm" data-gdel="'+esc(g.id)+'">مسح</button></div></div>';
+    h+='<div class="oitems">';
+    if(!items.length) h+='<div class="opsub">مفيش عناصر في المجموعة دي.</div>';
+    items.forEach(function(i){
+      h+='<div class="oitem">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="">':'<div class="ph2"></div>')+
+         '<div><div class="nm">'+esc(i.name)+(i.is_default?' <span class="pill on">محدد من الأول</span>':'')+'</div>'+
+         '<div class="pr">'+egp(i.price)+' · اتعملت '+num(i.orders_count||0)+' طلب'+(i.is_active?'':' · موقوف')+'</div></div>'+
+         '<div class="acts"><button class="btn soft sm" data-iedt="'+esc(i.id)+'">تعديل</button>'+
+         '<button class="btn danger sm" data-idel="'+esc(i.id)+'">مسح</button></div></div>';
+    });
+    h+='</div></div>';
+    return h;
+  }
+
+  function groupFormHtml(){
+    var f=opt.gform||{}, id=f.id||'';
+    var h='<div class="opform"><h4>'+(id?'تعديل مجموعة':'مجموعة جديدة')+'</h4>';
+    h+='<div class="fld"><label>اسم المجموعة</label><input class="inp" id="ogName" placeholder="مثال: الحجم / اختيارات سريعة / إضافات" value="'+esc(f.name||'')+'"></div>';
+    h+='<div class="grid2"><div class="fld"><label>النوع</label><select class="inp" id="ogKind">'+
+       '<option value="quick"'+(f.kind==='extra'?'':' selected')+'>اختيارات سريعة</option>'+
+       '<option value="extra"'+(f.kind==='extra'?' selected':'')+'>إضافات</option></select></div>'+
+       '<div class="fld"><label>الاختيار</label><select class="inp" id="ogSel">'+
+       '<option value="single"'+(f.selection==='multi'?'':' selected')+'>واحد بس</option>'+
+       '<option value="multi"'+(f.selection==='multi'?' selected':'')+'>متعدد</option></select></div></div>';
+    h+='<div class="grid2"><div class="fld"><label>أقل عدد اختيارات</label><input class="inp" id="ogMin" type="number" min="0" step="1" value="'+(f.min_select!=null?f.min_select:0)+'"></div>'+
+       '<div class="fld"><label>أقصى عدد (اختياري)</label><input class="inp" id="ogMax" type="number" min="0" step="1" value="'+(f.max_select!=null?f.max_select:'')+'" placeholder="∞"></div></div>';
+    h+='<div class="grid2"><div class="fld"><label>الترتيب</label><input class="inp" id="ogSort" type="number" min="0" step="1" value="'+(f.sort_order!=null?f.sort_order:0)+'"></div>'+
+       '<div class="fld"><label>&nbsp;</label><label class="opchk"><input type="checkbox" id="ogReq"'+(f.is_required?' checked':'')+'> إجباري</label></div></div>';
+    h+='<label class="opchk"><input type="checkbox" id="ogActive"'+(f.is_active===false?'':' checked')+'> مفعّل ويظهر للعملاء</label>';
+    h+='<div class="err" id="ogErr"></div>';
+    h+='<div style="display:flex;gap:8px"><button class="btn soft" id="ogCancel">إلغاء</button><button class="btn or" id="ogSave">حفظ المجموعة</button></div>';
+    h+='</div>';
+    return h;
+  }
+
+  function itemFormHtml(){
+    var f=opt.iform||{}, it=f.item||{};
+    var h='<div class="opform"><h4>'+(it.id?'تعديل عنصر':'عنصر جديد')+'</h4>';
+    h+='<div class="fld"><label>اسم العنصر</label><input class="inp" id="oiName" placeholder="مثال: جبنة زيادة / كبير" value="'+esc(it.name||'')+'"></div>';
+    h+='<div class="grid2"><div class="fld"><label>السعر (ج)</label><input class="inp" id="oiPrice" type="number" min="0" step="0.5" value="'+(it.price!=null?it.price:0)+'"></div>'+
+       '<div class="fld"><label>عدد الطلبات</label><input class="inp" id="oiOrders" type="number" min="0" step="1" value="'+(it.orders_count!=null?it.orders_count:0)+'"></div></div>';
+    h+='<div class="fld"><label>الصورة (للإضافات)</label><input class="inp" id="oiImg" dir="ltr" placeholder="https://… أو ارفع صورة" value="'+esc(it.image_url||'')+'">'+
+       '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><input type="file" id="oiFile" accept="image/*" style="font-size:12.5px"><span id="oiUp" class="muted" style="font-size:12px"></span></div></div>';
+    h+='<div class="grid2"><div class="fld"><label>الترتيب</label><input class="inp" id="oiSort" type="number" min="0" step="1" value="'+(it.sort_order!=null?it.sort_order:0)+'"></div>'+
+       '<div class="fld"><label>&nbsp;</label><label class="opchk"><input type="checkbox" id="oiDef"'+(it.is_default?' checked':'')+'> محدد من الأول</label></div></div>';
+    h+='<label class="opchk"><input type="checkbox" id="oiActive"'+(it.is_active===false?'':' checked')+'> مفعّل</label>';
+    h+='<div class="err" id="oiErr"></div>';
+    h+='<div style="display:flex;gap:8px"><button class="btn soft" id="oiCancel">إلغاء</button><button class="btn or" id="oiSave">حفظ العنصر</button></div>';
+    h+='</div>';
+    return h;
+  }
+
+  function pairsHtml(){
+    var others=state.prods.filter(function(p){ return p.id!==opt.pid; });
+    var h='<div class="panel" style="margin-top:16px"><div class="ph"><h3>تُطلب معًا</h3><span class="tot">'+num(opt.pairs.length)+' منتج</span></div><div class="pb">';
+    h+='<div class="opsub">اختار منتجات تانية من نفس المحل تظهر مع المنتج ده كاقتراح (مشروب مع الوجبة مثلًا).</div>';
+    if(!others.length){ h+='<div class="empty">مفيش منتجات تانية في المحل</div>'; }
+    else{
+      h+=others.map(function(p){
+        var ix=opt.pairs.indexOf(p.id), on=ix>=0;
+        return '<div class="pairrow"><input type="checkbox" data-pair="'+esc(p.id)+'"'+(on?' checked':'')+'>'+
+          '<span class="nm">'+esc(p.name)+'</span><span style="color:#61708C;font-size:11.5px">'+egp(p.price)+'</span>'+
+          (on?'<span class="ord"><span class="pill">'+(ix+1)+'</span>'+
+            '<button class="btn soft sm" data-pup="'+esc(p.id)+'">▲</button>'+
+            '<button class="btn soft sm" data-pdn="'+esc(p.id)+'">▼</button></span>':'')+
+          '</div>';
+      }).join('');
+      h+='<button class="btn or w" id="opPairsSave" style="margin-top:10px">حفظ «تُطلب معًا»</button>';
+    }
+    h+='</div></div>';
+    return h;
+  }
+
+  function bindOptions(){
+    var B=$('opBody');
+    if($('opCustom')) $('opCustom').addEventListener('change',function(){
+      var on=$('opCustom').checked;
+      rpc('api_shop_product_customizable',{p_token:state.token,p_id:opt.pid,p_on:on})
+        .then(function(){ toast(on?'المنتج بقى قابل للتخصيص':'اتقفل التخصيص'); })
+        .catch(function(e){ $('opCustom').checked=!on; fail(e); });
+    });
+    if($('opAddGroup')) $('opAddGroup').addEventListener('click',function(){ opt.iform=null; opt.gform={}; renderOptions(); });
+    if($('ogCancel')) $('ogCancel').addEventListener('click',function(){ opt.gform=null; renderOptions(); });
+    if($('ogSave')) $('ogSave').addEventListener('click',saveGroup);
+    if($('oiCancel')) $('oiCancel').addEventListener('click',function(){ opt.iform=null; renderOptions(); });
+    if($('oiSave')) $('oiSave').addEventListener('click',saveItem);
+    if($('oiFile')) $('oiFile').addEventListener('change',function(){
+      var f=this.files&&this.files[0]; if(!f) return;
+      $('oiUp').textContent='بيرفع…';
+      uploadImage(f,function(url,err){
+        if(!url){ $('oiUp').textContent=err||'فشل الرفع'; return; }
+        $('oiImg').value=url; $('oiUp').textContent='اترفعت ✓';
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-gedt]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-gedt');
+        var g=(opt.data.groups||[]).filter(function(x){ return x.id===id; })[0]||{};
+        opt.iform=null; opt.gform=g; renderOptions();
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-gdel]'),function(b){
+      b.addEventListener('click',function(){
+        if(!confirm('مسح المجموعة وكل العناصر اللي جوّاها؟')) return;
+        b.disabled=true;
+        rpc('api_shop_option_group_delete',{p_token:state.token,p_id:b.getAttribute('data-gdel')})
+          .then(function(){ toast('اتمسحت المجموعة'); opt.gform=null; loadOptions(); })
+          .catch(function(e){ b.disabled=false; fail(e); });
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-iadd]'),function(b){
+      b.addEventListener('click',function(){ opt.gform=null; opt.iform={gid:b.getAttribute('data-iadd'),item:{}}; renderOptions(); });
+    });
+    [].forEach.call(B.querySelectorAll('[data-iedt]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-iedt'), g=null, it=null;
+        (opt.data.groups||[]).forEach(function(gg){
+          (gg.items||[]).forEach(function(ii){ if(ii.id===id){ g=gg; it=ii; } });
+        });
+        if(!it) return;
+        opt.gform=null; opt.iform={gid:g.id,item:it}; renderOptions();
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-idel]'),function(b){
+      b.addEventListener('click',function(){
+        if(!confirm('مسح العنصر؟')) return;
+        b.disabled=true;
+        rpc('api_shop_option_item_delete',{p_token:state.token,p_id:b.getAttribute('data-idel')})
+          .then(function(){ toast('اتمسح العنصر'); opt.iform=null; loadOptions(); })
+          .catch(function(e){ b.disabled=false; fail(e); });
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-pair]'),function(cb){
+      cb.addEventListener('change',function(){
+        var id=cb.getAttribute('data-pair');
+        var ix=opt.pairs.indexOf(id);
+        if(cb.checked){ if(ix<0) opt.pairs.push(id); } else if(ix>=0){ opt.pairs.splice(ix,1); }
+        renderOptions();
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-pup]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-pup'), ix=opt.pairs.indexOf(id);
+        if(ix>0){ opt.pairs.splice(ix,1); opt.pairs.splice(ix-1,0,id); renderOptions(); }
+      });
+    });
+    [].forEach.call(B.querySelectorAll('[data-pdn]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-pdn'), ix=opt.pairs.indexOf(id);
+        if(ix>=0&&ix<opt.pairs.length-1){ opt.pairs.splice(ix,1); opt.pairs.splice(ix+1,0,id); renderOptions(); }
+      });
+    });
+    if($('opPairsSave')) $('opPairsSave').addEventListener('click',function(){
+      var b=$('opPairsSave'); b.disabled=true;
+      rpc('api_shop_pairs_save',{p_token:state.token,p_product_id:opt.pid,p_ids:opt.pairs})
+        .then(function(r){ toast('اتحفظت «تُطلب معًا» — '+num((r&&r.count)||0)+' منتج'); loadOptions(); })
+        .catch(function(e){ b.disabled=false; fail(e); });
+    });
+  }
+
+  function saveGroup(){
+    var f=opt.gform||{}, id=f.id||null;
+    var name=($('ogName').value||'').trim();
+    if(!name){ $('ogErr').textContent='اكتب اسم المجموعة'; return; }
+    var body={p_token:state.token,p_id:id,p_product_id:opt.pid,p_name:name,
+      p_kind:$('ogKind').value,p_selection:$('ogSel').value,p_is_required:$('ogReq').checked,
+      p_min_select:Number($('ogMin').value||0),
+      p_max_select:($('ogMax').value||'')===''?null:Number($('ogMax').value),
+      p_sort_order:Number($('ogSort').value||0),p_is_active:$('ogActive').checked};
+    var b=$('ogSave'); b.disabled=true; $('ogErr').textContent='';
+    rpc('api_shop_option_group_save',body)
+      .then(function(){ toast(id?'اتحفظت المجموعة':'اتضافت المجموعة'); opt.gform=null; loadOptions(); })
+      .catch(function(e){ $('ogErr').textContent=(e&&e.message)||'مش قادر أحفظ'; b.disabled=false; });
+  }
+
+  function saveItem(){
+    var f=opt.iform||{}, it=f.item||{}, id=it.id||null;
+    var name=($('oiName').value||'').trim();
+    if(!name){ $('oiErr').textContent='اكتب اسم العنصر'; return; }
+    var body={p_token:state.token,p_id:id,p_group_id:f.gid,p_name:name,
+      p_price:Number($('oiPrice').value||0),p_image_url:($('oiImg').value||'').trim()||null,
+      p_orders_count:Number($('oiOrders').value||0),p_is_default:$('oiDef').checked,
+      p_sort_order:Number($('oiSort').value||0),p_is_active:$('oiActive').checked};
+    var b=$('oiSave'); b.disabled=true; $('oiErr').textContent='';
+    rpc('api_shop_option_item_save',body)
+      .then(function(){ toast(id?'اتحفظ العنصر':'اتضاف العنصر'); opt.iform=null; loadOptions(); })
+      .catch(function(e){ $('oiErr').textContent=(e&&e.message)||'مش قادر أحفظ'; b.disabled=false; });
   }
 
   boot();
