@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معاينة: دخول لوحة المحل + نسيت كلمة السر</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E1A3C">
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0B1734;--orange:#F5822A;--bg:#F4F6FA;--card:#fff;--line:#E4E9F2;--text:#16213D;--muted:#7A8496;--green:#1B9C63;--red:#D64545}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-size:22px;line-height:1;direction:ltr;display:inline-block;
+  -webkit-font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 500}
+.banner{background:#FFF6E5;border-bottom:1px solid #F2DFB8;color:#8A5B12;font-size:12.5px;font-weight:800;
+  padding:9px 14px;text-align:center}
+.banner span{background:#F5822A;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;margin-inline-start:6px}
+.login-wrap{min-height:calc(100vh - 38px);display:flex;align-items:center;justify-content:center;padding:22px 18px;
+  background:radial-gradient(120% 80% at 85% 0%,#1E3B6E 0%,rgba(30,59,110,0) 55%),linear-gradient(165deg,#1B3A6B,#14224A 50%,#0B1734)}
+.login{width:100%;max-width:390px;background:#fff;border-radius:22px;padding:26px 20px 22px;box-shadow:0 26px 60px rgba(0,0,0,.35)}
+.login .logo{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,var(--orange),#D96A15);box-shadow:0 10px 22px rgba(245,130,42,.35)}
+.login .logo .ms{color:#fff;font-size:28px}
+.login h1{margin:0 0 4px;font-size:19px;font-weight:800;text-align:center}
+.login p.sub{margin:0 0 18px;text-align:center;color:var(--muted);font-size:13px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12.5px;font-weight:700;color:#3B4A66;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#F8FAFF;font-size:14.5px;color:var(--text);outline:none;font-family:inherit}
+.inp:focus{border-color:rgba(245,130,42,.75);background:#fff;box-shadow:0 0 0 3px rgba(245,130,42,.14)}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:12px;padding:12px 16px;
+  font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit;text-decoration:none}
+.btn.or{background:linear-gradient(150deg,var(--orange),#DE6C15);color:#fff;box-shadow:0 8px 18px rgba(245,130,42,.28)}
+.btn.soft{background:#EEF3FC;color:var(--navy)}
+.forgot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:13px;font-weight:800;
+  color:#2B54B5;text-decoration:none}
+.forgot .ms{font-size:17px}
+.err{color:var(--red);font-size:12.5px;font-weight:700;text-align:center;margin-top:8px;min-height:0}
+.err:empty{display:none}
+.steps{max-width:430px;margin:0 auto;padding:18px 18px 30px}
+.steps h2{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 4px;display:flex;align-items:center;gap:7px}
+.steps h2 .ms{color:var(--orange);font-size:20px}
+.steps p.lead{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.step{display:flex;gap:11px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px;
+  box-shadow:0 6px 18px rgba(20,34,74,.05)}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:0 0 26px;margin-top:1px}
+.step b{display:block;font-size:13.5px;color:var(--navy)}
+.step span{display:block;font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:2px}
+.try{max-width:430px;margin:0 auto;padding:0 18px 40px}
+.try a{width:100%}
+.foot{text-align:center;font-size:11px;color:#93A0B8;margin-top:16px}
+.toast{position:fixed;bottom:22px;inset-inline:0;text-align:center;pointer-events:none;z-index:9}
+.toast span{background:rgba(11,23,52,.95);color:#fff;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:11px;opacity:0;transition:.25s}
+.toast.on span{opacity:1}
+</style>
+</head><body>
+<div class="banner">معاينة للعرض بس — الدخول الحقيقي لسه زي ما هو<span>معاينة</span></div>
+
+<div class="login-wrap">
+  <form class="login" id="f">
+    <div class="logo"><span class="ms">storefront</span></div>
+    <h1>لوحة المحل</h1>
+    <p class="sub">دليل سمسطا · لوحة تحكم المحلات</p>
+    <div class="fld"><label for="ph">الموبايل</label><input class="inp" id="ph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="fld"><label for="pw">كلمة السر</label><input class="inp" id="pw" type="password" placeholder="••••••"></div>
+    <button class="btn or" type="submit"><span class="ms" style="font-size:18px">login</span> دخول</button>
+    <a class="forgot" href="/ops/reset.html"><span class="ms">help</span> نسيت كلمة السر؟</a>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<div class="steps">
+  <h2><span class="ms">lock_reset</span> لو صاحب المحل نسي كلمة السر</h2>
+  <p class="lead">بيدوس «نسيت كلمة السر؟» تحت زرار الدخول، وبيمشي على 3 خطوات — من غير ما حد يدخل مكانه أو يبعتله باسورد في الشات.</p>
+  <div class="step"><div class="n">1</div><div><b>يكتب رقم موبايله</b><span>نفس الرقم اللي بيدخل بيه لوحة المحل.</span></div></div>
+  <div class="step"><div class="n">2</div><div><b>الإدارة بيوصلها لينك خاص على تليجرام</b><span>اللينك صالح 7 أيام وبيشتغل مرة واحدة — الإدارة بتبعتّه لصاحب المحل على واتساب.</span></div></div>
+  <div class="step"><div class="n">3</div><div><b>يختار كلمة سر جديدة بنفسه</b><span>بيكتبها ويأكدها، ويدخل على طول. الباسورد بيتخزن مشفّر ومحدش يقدر يشوفه.</span></div></div>
+  <p class="lead" style="margin-top:14px">ولو المحل لسه جديد: أول ما توافق على التسجيل، الحساب بيتعمل لوحده، وبيوصلك لينك تختار منه كلمة السر — مش بنبعت باسورد جاهز في أي شات.</p>
+</div>
+
+<div class="try">
+  <a class="btn soft" href="/ops/reset.html"><span class="ms" style="font-size:18px">open_in_new</span> جرّب صفحة «نسيت كلمة السر»</a>
+  <div class="foot">سند · دليل سمسطا</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span></div>
+<script>
+(function(){
+'use strict';
+function toast(m){var t=document.getElementById('toast');document.getElementById('toastTxt').textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2400);}
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  toast('دي معاينة للعرض — الدخول الحقيقي من صفحة لوحة المحل');
+});
+})();
+</script>
+</body></html>
