@@ -292,7 +292,7 @@
     <h1>لوحة المحل</h1>
     <p>سند · لوحة تحكم المحلات</p>
     <div class="fld"><label for="lPhone">الموبايل</label><input class="inp" id="lPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label for="lPass">PIN</label><input class="inp" id="lPass" type="password" inputmode="numeric" placeholder="••••"></div>
+    <div class="fld"><label for="lPass">كلمة السر</label><input class="inp" id="lPass" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••"></div>
     <button class="btn or w" id="loginBtn" type="submit">دخول</button>
     <div class="err" id="loginErr"></div>
   </form>
@@ -1417,7 +1417,10 @@
       h+='<div class="fld"><label>وصف قصير</label><textarea class="inp" id="pfDesc">'+esc(d.description||'')+'</textarea></div>';
       h+='<div class="grid2"><div class="fld"><label>اللوجو (رابط)</label><input class="inp" id="pfImg" dir="ltr" value="'+esc(d.image_url||'')+'"></div>'+
         '<div class="fld"><label>الغلاف (رابط)</label><input class="inp" id="pfCover" dir="ltr" value="'+esc(d.cover_url||'')+'"></div></div>';
-      h+='<div class="fld"><label>الحد الأدنى للطلب (ج)</label><input class="inp" id="pfMin" type="number" min="0" step="1" value="'+num(d.min_order)+'"></div>';
+      var isAtelier=(String(d.category_name||'').indexOf('تيل')>=0);
+      if(!isAtelier){
+        h+='<div class="fld"><label>الحد الأدنى للطلب (ج)</label><input class="inp" id="pfMin" type="number" min="0" step="1" value="'+num(d.min_order)+'"></div>';
+      }
       h+='<div class="grid2"><div class="fld"><label>التصنيف</label><select class="inp" id="pfCat">'+
         (d.categories||[]).map(function(c){ return '<option value="'+esc(c.id)+'"'+(String(c.id)===String(d.category_id)?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+
         '</select></div><div class="fld"><label>المنطقة</label><select class="inp" id="pfArea">'+
@@ -1433,7 +1436,7 @@
           p_opening_hours:($('pfHoursText')?$('pfHoursText').value:null)||null,
           p_image_url:($('pfImg').value||'').trim()||null,p_cover_url:($('pfCover').value||'').trim()||null,
           p_category_id:Number($('pfCat').value)||null,p_area_id:Number($('pfArea').value)||null,
-          p_min_order:Number($('pfMin').value||0),p_prep_minutes:(d.prep_minutes!=null?Number(d.prep_minutes):(Number(prepInfo.prep_minutes)||0))})
+          p_min_order:(isAtelier?0:Number(($('pfMin')||{}).value||0)),p_prep_minutes:(isAtelier?0:(d.prep_minutes!=null?Number(d.prep_minutes):(Number(prepInfo.prep_minutes)||0)))})
           .then(function(){ toast('اتحفظت بيانات المحل'); state.name=($('pfName').value||'').trim();
             $('brandName').textContent=state.name; })
           .catch(function(e){ $('pfErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
@@ -1652,15 +1655,15 @@
     var v=$('vSettings');
     v.innerHTML='<div class="phead"><h2>إعدادات الحساب</h2></div>'+
       '<div class="panel"><div class="ph"><h3>تغيير الـPIN</h3></div><div class="pb">'+
-      '<div class="fld"><label>الـPIN الحالي</label><input class="inp" id="stOld" type="password" inputmode="numeric" placeholder="••••"></div>'+
-      '<div class="grid2"><div class="fld"><label>الـPIN الجديد</label><input class="inp" id="stNew" type="password" inputmode="numeric" placeholder="4 لـ 8 أرقام"></div>'+
-      '<div class="fld"><label>تأكيد الـPIN الجديد</label><input class="inp" id="stNew2" type="password" inputmode="numeric" placeholder="تاني"></div></div>'+
+      '<div class="fld"><label>كلمة السر الحالية</label><input class="inp" id="stOld" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••"></div>'+
+      '<div class="grid2"><div class="fld"><label>كلمة السر الجديدة</label><input class="inp" id="stNew" type="password" inputmode="text" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="حروف وأرقام ورموز"></div>'+
+      '<div class="fld"><label>تأكيد كلمة السر الجديدة</label><input class="inp" id="stNew2" type="password" inputmode="text" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="تاني"></div></div>'+
       '<div class="err" id="stErr"></div><button class="btn or w" id="stSave">حفظ الـPIN</button>'+
-      '<div style="font-size:12px;color:#61708C;margin-top:10px">الـPIN ده اللي بتدخل بيه على اللوحة. لو نسيته، الإدارة تعملك واحد جديد.</div>'+
+      '<div style="font-size:12px;color:#61708C;margin-top:10px">كلمة السر دي اللي بتدخل بيها على اللوحة — تقدر تستخدم حروف وأرقام ورموز. لو نسيتها، الإدارة تعملك واحدة جديدة.</div>'+
       '</div></div>';
     $('stSave').addEventListener('click',function(){
       var o=($('stOld').value||'').trim(), n1=($('stNew').value||'').trim(), n2=($('stNew2').value||'').trim();
-      if(!/^[0-9]{4,8}$/.test(n1)){ $('stErr').textContent='الـPIN الجديد لازم 4 لـ 8 أرقام'; return; }
+      if(n1.length<4){ $('stErr').textContent='كلمة السر لازم 4 حروف/أرقام على الأقل'; return; }
       if(n1!==n2){ $('stErr').textContent='التأكيد مش مطابق'; return; }
       var b=$('stSave'); b.disabled=true; $('stErr').textContent='';
       rpc('api_staff_change_pin',{p_token:state.token,p_old:o,p_new:n1})
