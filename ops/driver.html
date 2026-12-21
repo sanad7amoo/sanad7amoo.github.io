@@ -808,7 +808,20 @@
     var lb=document.getElementById('loginBtn')||document.getElementById('login');
     if(!lb || !lb.parentNode) return;
     var a=document.createElement('a'); a.id='fpLink'; a.target='_blank'; a.rel='noopener';
-    a.href='https://wa.me/201125778772?text='+encodeURIComponent('السلام عليكم، محتاج أعيّن كلمة سر جديدة للوحة المحل على سند.');
+    a.href='https://wa.me/201125778772';
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var ph='', nm='';
+      try{
+        ph=(document.getElementById('lPhone')||{}).value||'';
+        nm=(document.getElementById('lShop')||document.getElementById('shopName')||document.getElementById('lName')||{}).value||'';
+      }catch(e){}
+      var msg='نسيت باسورد لوحة المحل';
+      if(String(nm).trim()) msg+=' — المحل: '+String(nm).trim();
+      if(String(ph).trim()) msg+=' — الرقم: '+String(ph).trim();
+      msg+=' — محتاج باسورد جديد';
+      window.open('https://wa.me/201125778772?text='+encodeURIComponent(msg),'_blank');
+    });
     a.innerHTML='نسيت كلمة السر؟ كلّم إدارة سند على واتساب <span>· 01125778772</span>';
     lb.parentNode.insertBefore(a, lb.nextSibling);
   }
