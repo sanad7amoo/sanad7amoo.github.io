@@ -4069,7 +4069,7 @@
   }
 
   /* ---------- settings / roles / audit ---------- */
-  var setState={tab:'general',general:null,staff:null,audit:null,sec:null,edit:null};
+  var setState={tab:'site',site:null,general:null,staff:null,audit:null,sec:null,edit:null};
   var SET_FIELDS=[
     ['app_name','اسم التطبيق','دليل سمسطا'],
     ['support_phone','رقم الدعم','01xxxxxxxxx'],
@@ -4087,7 +4087,13 @@
     var box=$('vSettings');
     box.innerHTML='<div class="dhead"><h2>الإعدادات</h2></div><div class="skel" style="height:240px"></div>';
     var tab=setState.tab;
-    if(tab==='general'){
+    if(tab==='site'){
+      fetch(API+'/rest/v1/app_config?id=eq.site&select=site_base,maintenance,maintenance_msg&limit=1',
+        {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
+        .then(function(r){ return r.json(); })
+        .then(function(rows){ setState.site=(rows&&rows[0])||{}; setRender(); })
+        .catch(function(e){ box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+    } else if(tab==='general'){
       rpc('api_admin_settings_get',{p_token:state.token}).then(function(d){
         setState.general=(d&&d.general)||{}; setRender();
       }).catch(function(e){ box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
@@ -4106,8 +4112,26 @@
   function setRender(){
     var t=setState.tab, h='<div class="dhead"><h2>الإعدادات</h2></div>';
     h+='<div class="obar">'+
-      [['general','عام'],['roles','الأدوار والصلاحيات'],['audit','سجل العمليات'],['security','سجل الأمان']]
+      [['site','الموقع وقفل التطبيق'],['general','عام'],['roles','الأدوار والصلاحيات'],['audit','سجل العمليات'],['security','سجل الأمان']]
       .map(function(x){ return '<button class="otab'+(t===x[0]?' on':'')+'" data-stab="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+
+    if(t==='site'){
+      var c=setState.site||{};
+      var on=!!c.maintenance;
+      h+='<div class="panel"><div class="ph"><h3>الموقع وقفل التطبيق</h3>'+
+         '<button class="btn orange sm" id="cfgSave" style="margin-inline-start:auto">حفظ</button></div>'+
+         '<label>عنوان الموقع</label>'+
+         '<input id="cfgBase" dir="ltr" placeholder="https://sanad7amoo.github.io" value="'+esc(c.site_base||'')+'">'+
+         '<p class="muted" style="margin:6px 0 16px">من غير / في الآخر. كل لينكات المشاركة والـQR وفحص التحديثات في التطبيق بتتبني من العنوان ده.</p>'+
+         '<label>قفل التطبيق</label>'+
+         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 16px">'+
+           '<button class="btn '+(on?'orange':'soft')+' sm" id="cfgOn">'+(on?'مقفول دلوقتي':'مفتوح دلوقتي')+'</button>'+
+           '<span class="muted">'+(on?'المستخدم بيشوف شاشة «التطبيق متوقف مؤقتًا» ومش بيدخل.':'التطبيق شغال عادي. اضغط لو عايز تقفله مؤقتًا.')+'</span>'+
+         '</div>'+
+         '<label>رسالة القفل</label>'+
+         '<textarea id="cfgMsg" rows="3" placeholder="مثال: بنعمل تحديث سريع وبنرجع حالًا. جرب تاني بعد شوية.">'+esc(c.maintenance_msg||'')+'</textarea>'+
+         '<p class="err" id="cfgErr"></p></div>';
+    }
 
     if(t==='general'){
       var g=setState.general||{};
@@ -4161,6 +4185,27 @@
     }
 
     $('vSettings').innerHTML=h;
+  }
+
+  function cfgSave(){
+    var c=setState.site||{};
+    var baseEl=$('cfgBase'), msgEl=$('cfgMsg'), errEl=$('cfgErr'), btn=$('cfgSave');
+    var base=(baseEl&&baseEl.value?baseEl.value:'').trim().replace(/\/+$/,'');
+    var msg=(msgEl&&msgEl.value?msgEl.value:'');
+    if(!/^https?:\/\//i.test(base)){
+      if(errEl) errEl.textContent='العنوان لازم يبدأ بـ https://';
+      return;
+    }
+    if(errEl) errEl.textContent='';
+    if(btn){ btn.disabled=true; btn.textContent='بيحفظ…'; }
+    rpc('api_admin_app_config_save',{p_token:state.token,p_site_base:base,
+        p_maintenance:!!c.maintenance,p_msg:msg})
+      .then(function(){
+        toast('اتحفظ — التطبيق هياخد الإعدادات من أول فتحة');
+        setState.site={site_base:base,maintenance:!!c.maintenance,maintenance_msg:msg};
+      })
+      .catch(function(e){ if(errEl) errEl.textContent=e.message; })
+      .then(function(){ if(btn){ btn.disabled=false; btn.textContent='حفظ'; } });
   }
 
   function setSaveGeneral(){
@@ -4224,6 +4269,11 @@
       var t=ev.target.closest('[data-stab]');
       if(t){ setState.tab=t.getAttribute('data-stab'); setLoad(); return; }
       if(ev.target.closest('#setSave')){ setSaveGeneral(); return; }
+      if(ev.target.closest('#cfgSave')){ cfgSave(); return; }
+      if(ev.target.closest('#cfgOn')){
+        var c0=setState.site||{}; c0.maintenance=!c0.maintenance;
+        setState.site=c0; setRender(); return;
+      }
       if(ev.target.closest('#staffNew')){ setOpenStaff(null); return; }
       var e1=ev.target.closest('[data-sedit]');
       if(e1){ setOpenStaff(e1.getAttribute('data-sedit')); return; }
