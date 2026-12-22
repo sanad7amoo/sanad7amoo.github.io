@@ -40,3 +40,21 @@ function sendPushToAll(title, body, opts) {
 // مثال:
 // sendPushToAll("عرض جديد في سمسطا", "خصم 20% في مطعم النيل النهاردة").then(console.log);
 // => { ok:true, total:12, sent:12, failed:0, deactivated:0 }
+
+/* ---- رابط تبويب «بانرات الأقسام» في قايمة اللوحة (بيتضاف لوحده، من غير تعديل admin-v3.html) ---- */
+(function(){
+  function add(){
+    var nav=document.getElementById('tabs');
+    if(!nav||document.getElementById('navCatBanners')) return;
+    var anchor=document.createElement('a');
+    anchor.className='tab';
+    anchor.id='navCatBanners';
+    anchor.href='/ops/banners.html';
+    anchor.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="5" rx="2"/><path d="M7 8.5h6"/></svg>بانرات الأقسام <span class="ext">↗</span>';
+    var ads=nav.querySelector('.tab[data-tab="ads"]');
+    if(ads&&ads.parentNode){ ads.parentNode.insertBefore(anchor, ads.nextSibling); }
+    else { nav.appendChild(anchor); }
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', add); } else { add(); }
+  setTimeout(add, 800); setTimeout(add, 2000);
+})();
