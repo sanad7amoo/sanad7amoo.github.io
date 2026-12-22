@@ -617,6 +617,8 @@
       <div><label>الحالة</label><select id="shopStatus"><option value="published">منشور</option><option value="paused">موقوف</option></select></div>
       <div><label>توصيل؟</label><select id="shopDelivery"><option value="0">لا</option><option value="1">نعم</option></select></div>
     </div>
+    <label>توثيق المحل</label>
+    <select id="shopVerified"><option value="0">مش موثّق</option><option value="1">موثّق ✓</option></select>
     <div class="foot">
       <button class="btn soft" id="shopCancel">إلغاء</button>
       <button class="btn primary" id="shopSave">حفظ</button>
@@ -894,6 +896,9 @@
   function toast(msg){ var t=$('toast'); t.querySelector('span').textContent=msg; t.classList.add('on');
     clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2200); }
 
+  function restGet(path){
+    return fetch(API+'/rest/v1/'+path,{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(function(r){ return r.json(); });
+  }
   function rpc(name,body){
     return fetch(API+'/rest/v1/rpc/'+name,{method:'POST',
       headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
@@ -1550,6 +1555,8 @@
     $('shopDesc').value=s?(s.description||''):'';
     $('shopStatus').value=s?(s.status||'published'):'published';
     $('shopDelivery').value=s&&s.has_delivery?'1':'0';
+    $('shopVerified').value='0';
+    if(id){ restGet('businesses?id=eq.'+id+'&select=is_verified').then(function(rows){ $('shopVerified').value=(rows&&rows[0]&&rows[0].is_verified)?'1':'0'; }).catch(function(){}); }
     $('shopPrev').classList.toggle('hide', !(s&&s.image_url));
     if(s&&s.image_url) $('shopPrev').src=s.image_url;
     $('shopUplTxt').textContent=(s&&s.image_url)?'دوس لتغيير الصورة':'دوس لاختيار صورة';
@@ -1582,7 +1589,10 @@
         p_lat:numOrNull($('shopLat').value), p_lon:numOrNull($('shopLon').value)
       });
     });
-    p.then(function(){ $('shopModal').classList.remove('on'); toast('اتحفظ'); loadShops(); loadHome(); })
+    p.then(function(){
+        if(!state.editShop) return null;
+        return rpc('api_admin_shop_verified',{p_token:state.token,p_id:state.editShop,p_verified:$('shopVerified').value==='1'}).catch(function(){ return null; });
+      }).then(function(){ $('shopModal').classList.remove('on'); toast('اتحفظ'); loadShops(); loadHome(); })
      .catch(function(e){ alert(e.message); })
      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
   });
