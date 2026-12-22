@@ -476,6 +476,9 @@
           <button class="tab" data-tab="ads">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
             البنرات والإعلانات</button>
+           <button class="tab" data-tab="cbanners">
+             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M6 15h7"/></svg>
+             بانرات الأقسام</button>
           <button class="tab" data-tab="notif">
             <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
             الإشعارات</button>
@@ -553,6 +556,7 @@
     <div id="vApps" class="hide"></div>
     <div id="vVerify" class="hide"></div>
     <div id="vAds" class="hide"></div>
+    <div id="vCbanners" class="hide"></div>
     <div id="vNotif" class="hide"></div>
     <div id="vTax" class="hide"></div>
     <div id="vZones" class="hide"></div>
@@ -676,6 +680,39 @@
     </div>
   </div>
 </div>
+
+ <div class="modal" id="cbModal">
+   <div class="sheet">
+     <h3 id="cbTitleH">بانر جديد</h3>
+     <p class="sub">بيظهر جوه قايمة محلات القسم في المكان اللي تحدده</p>
+     <label>صورة البانر</label>
+     <div class="upl" id="cbUpl">
+       <img id="cbPrev" class="hide" alt="">
+       <span id="cbUplTxt">دوس لاختيار صورة</span>
+       <input type="file" id="cbFile" accept="image/*">
+     </div>
+     <label>العنوان</label>
+     <input id="cbTitle" placeholder="مثال: خصومات رمضان">
+     <label>وصف قصير (اختياري)</label>
+     <input id="cbSub" placeholder="سطر تحت العنوان">
+     <div class="grid2">
+       <div><label>نص الزرار</label><input id="cbBtn" placeholder="اكتشف العروض"></div>
+       <div><label>الرابط (اختياري)</label><input id="cbLink" dir="ltr" placeholder="https://…"></div>
+     </div>
+     <div class="grid2">
+       <div><label>القسم</label><select id="cbCat"></select></div>
+       <div><label>مكانه في القايمة</label><input id="cbAfter" type="number" inputmode="numeric" placeholder="فاضي = آخر القايمة"></div>
+     </div>
+     <div class="grid2">
+       <div><label>الترتيب</label><input id="cbSort" type="number" value="0" inputmode="numeric"></div>
+       <div><label>الحالة</label><select id="cbActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select></div>
+     </div>
+     <div class="foot">
+       <button class="btn soft" id="cbCancel">إلغاء</button>
+       <button class="btn primary" id="cbSave">حفظ</button>
+     </div>
+   </div>
+ </div>
 
 <div class="modal" id="accModal">
   <div class="sheet">
@@ -1217,12 +1254,13 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','apps','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','cbanners','shops','reqs','apps','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
     if(state.tab==='shops') loadShops();
     if(state.tab==='ads') loadAds();
+    if(state.tab==='cbanners') cbLoad();
     if(state.tab==='notif') loadNotif();
     if(state.tab==='tax') loadTax();
     if(state.tab==='zones') loadZones();
@@ -4481,14 +4519,100 @@
     rsTimer=setTimeout(function(){ if(dashData&&$('dchart')) drawChart(); },180);
   });
 
+  /* ---------- بانرات الأقسام ---------- */
+  var cbState={list:[],edit:null};
+  function cbCats(){
+    if(state.tax && state.tax.categories && state.tax.categories.length) return Promise.resolve(state.tax.categories);
+    return rpc('api_admin_taxonomy',{p_token:state.token}).then(function(t){
+      state.tax=t||{}; return (t&&t.categories)||[];
+    }).catch(function(){ return []; });
+  }
+  function cbLoad(){
+    $('vCbanners').innerHTML='<div class="empty">بيحمّل…</div>';
+    rpc('api_admin_cat_banners',{p_token:state.token}).then(function(rows){
+      cbState.list=rows||[];
+      var h='<div class="row" style="margin-bottom:10px"><button class="btn orange" id="addCb" style="flex:1">+ بانر جديد</button></div>';
+      h+='<p class="muted" style="margin:0 2px 10px;line-height:1.8">البانر بيظهر جوه قايمة محلات القسم اللي تختاره. «مكانه في القايمة» = بعد كام محل (0 = قبل أول محل، فاضي = آخر القايمة). لو القسم فاضي، البانر يظهر في كل الأقسام. لازم يكون مفعّل عشان يظهر.</p>';
+      if(!cbState.list.length) h+='<div class="empty">مفيش بانرات لسه — دوس «+ بانر جديد»</div>';
+      h+=cbState.list.map(function(b){
+        var pos=(b.after_index==null)?'آخر القايمة':('بعد '+b.after_index+' محل');
+        return '<div class="banner">'+
+          (b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'<div style="width:92px;height:58px;border-radius:10px;background:#EEF1F7"></div>')+
+          '<div class="b"><b>'+esc(b.title||'(بدون عنوان)')+'</b><small>'+esc(pos)+' · '+(b.is_active?'مفعّل':'موقوف')+' · '+(b.category_id?('قسم #'+b.category_id):'كل الأقسام')+'</small></div>'+
+          '<button class="btn soft" data-cbedit="'+b.id+'">تعديل</button>'+
+          '<button class="btn soft" data-cbdel="'+b.id+'">حذف</button>'+
+        '</div>';
+      }).join('');
+      $('vCbanners').innerHTML=h;
+    }).catch(function(e){ $('vCbanners').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function cbOpen(id){
+    var b=id?cbState.list.filter(function(x){ return String(x.id)===String(id); })[0]:null;
+    cbState.edit=id||null;
+    $('cbTitleH').textContent=b?'تعديل البانر':'بانر جديد';
+    $('cbTitle').value=b?(b.title||''):'';
+    $('cbSub').value=b?(b.subtitle||''):'';
+    $('cbBtn').value=b?(b.button_text||''):'';
+    $('cbLink').value=b?(b.link_url||''):'';
+    $('cbAfter').value=(b&&b.after_index!=null)?b.after_index:'';
+    $('cbSort').value=b?(b.sort_order||0):0;
+    $('cbActive').value=(b&&b.is_active===false)?'0':'1';
+    $('cbPrev').classList.toggle('hide',!(b&&b.image_url));
+    if(b&&b.image_url) $('cbPrev').src=b.image_url;
+    $('cbUplTxt').textContent=(b&&b.image_url)?'دوس لتغيير الصورة':'دوس لاختيار صورة';
+    $('cbFile').value='';
+    cbCats().then(function(cats){
+      $('cbCat').innerHTML='<option value="">كل الأقسام</option>'+cats.map(function(c){
+        return '<option value="'+c.id+'">'+esc(c.name)+'</option>';
+      }).join('');
+      if(b&&b.category_id) $('cbCat').value=b.category_id;
+    });
+    $('cbModal').classList.add('on');
+  }
+  function cbSave(){
+    var f=$('cbFile').files&&$('cbFile').files[0];
+    var btn=$('cbSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+    var img=f?uploadImage(f,'banners'):Promise.resolve($('cbPrev').classList.contains('hide')?null:$('cbPrev').src);
+    img.then(function(url){
+      return rpc('api_admin_cat_banner_save',{
+        p_token:state.token, p_id:cbState.edit,
+        p_category_id:Number($('cbCat').value)||null,
+        p_title:$('cbTitle').value.trim()||null,
+        p_subtitle:$('cbSub').value.trim()||null,
+        p_image_url:url,
+        p_button_text:$('cbBtn').value.trim()||null,
+        p_link_url:$('cbLink').value.trim()||null,
+        p_after_index:($('cbAfter').value===''?null:Number($('cbAfter').value)),
+        p_sort_order:Number($('cbSort').value)||0,
+        p_is_active:$('cbActive').value==='1'
+      });
+    }).then(function(){ $('cbModal').classList.remove('on'); toast('اتحفظ'); cbLoad(); })
+      .catch(function(e){ alert(e.message); })
+      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
+  }
+  if($('vCbanners')){
+    $('vCbanners').addEventListener('click',function(ev){
+      if(ev.target.closest('#addCb')){ cbOpen(null); return; }
+      var e1=ev.target.closest('[data-cbedit]'); if(e1){ cbOpen(e1.getAttribute('data-cbedit')); return; }
+      var e2=ev.target.closest('[data-cbdel]'); if(e2){
+        if(!confirm('تحذف البانر ده؟')) return;
+        rpc('api_admin_cat_banner_delete',{p_token:state.token,p_id:Number(e2.getAttribute('data-cbdel'))})
+          .then(function(){ toast('اتحذف'); cbLoad(); }).catch(function(e){ alert(e.message); });
+      }
+    });
+  }
+  if($('cbSave')) $('cbSave').addEventListener('click',cbSave);
+  if($('cbCancel')) $('cbCancel').addEventListener('click',function(){ $('cbModal').classList.remove('on'); });
+  wireUpload('cbUpl','cbFile','cbPrev','cbUplTxt');
+
   /* ---------- hash routing (mobile back button) ---------- */
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
-    tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
+    tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',cbanners:'cat-banners',notif:'notifications',
     notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
     rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular'};
   var HASH_TAB={};
   for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
-  var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
+  var MODAL_IDS=['shopModal','prodModal','adModal','cbModal','accModal','userModal','zoneModal',
                  'couponModal','officeModal','staffModal','rowModal'];
 
   function hashOf(t){ return TAB_HASH[t]||'dashboard'; }
