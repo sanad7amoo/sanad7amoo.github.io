@@ -1050,7 +1050,7 @@
         var late=(r.status==='new' && (r.wait_min||0)>=15);
         return '<tr>'+
           '<td>'+(r.thumb
-            ? '<img src="'+esc(r.thumb)+'" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1px solid #E8EEF8;background:#F4F7FD">'
+            ? '<img data-rximg="'+esc(r.thumb)+'" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1px solid #E8EEF8;background:#F4F7FD">'
             : '<span class="pill">بدون صورة</span>')+'</td>'+
           '<td><b>'+esc(r.customer_name||'عميل')+'</b>'+
             '<div class="mono" style="font-size:11.5px;color:#7A88A3">'+esc(r.customer_phone||'')+'</div></td>'+
@@ -1065,6 +1065,7 @@
     [].forEach.call(L.querySelectorAll('[data-rx]'),function(b){
       b.addEventListener('click',function(){ openRx(b.getAttribute('data-rx')); });
     });
+    rxImgFill(L);
     var pages=Math.max(1,Math.ceil(state.rx.total/state.rx.per));
     if(state.rx.total>state.rx.per){
       P.innerHTML='<button class="btn soft sm" id="rxPrev"'+(state.rx.page<=1?' disabled':'')+'>السابق</button>'+
@@ -1094,15 +1095,27 @@
       '<input class="inp rxip mono" placeholder="السعر" inputmode="decimal" value="'+(it.price!=null?esc(it.price):'')+'" style="flex:0 0 96px">'+
       '<button type="button" class="btn soft sm rxdel" style="flex:0 0 auto">×</button></div>';
   }
+  var RXCACHE={};
+  function rxImgLoad(id, el){
+    if(!id||!el) return;
+    if(RXCACHE[id]){ el.src=RXCACHE[id]; return; }
+    rpc('api_shop_rx_image',{p_token:state.token,p_image:id}).then(function(res){
+      if(res&&res.data){ RXCACHE[id]='data:'+(res.mime||'image/jpeg')+';base64,'+res.data; el.src=RXCACHE[id]; }
+    }).catch(function(){});
+  }
+  function rxImgFill(root){
+    if(!root) return;
+    [].forEach.call(root.querySelectorAll('[data-rximg]'),function(el){ rxImgLoad(el.getAttribute('data-rximg'), el.tagName==='IMG'?el:(el.querySelector('img')||el)); });
+  }
   function paintRxDetail(r){
     state.rx.cur=r;
     var editable=(r.status==='new'||r.status==='priced');
     var imgs=r.images||[];
     $('rxTitle').textContent='روشتة · '+(r.customer_name||'عميل');
     var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+
-      imgs.map(function(u){
-        return '<a href="'+esc(u)+'" target="_blank" rel="noopener" style="flex:1 1 '+(imgs.length>1?'calc(50% - 4px)':'100%')+'">'+
-          '<img src="'+esc(u)+'" alt="" style="width:100%;max-height:320px;object-fit:contain;background:#F4F7FD;border-radius:12px;border:1px solid #E8EEF8;display:block"></a>';
+      imgs.map(function(id){
+        return '<div style="flex:1 1 '+(imgs.length>1?'calc(50% - 4px)':'100%')+'">'+
+          '<img data-rximg="'+esc(id)+'" alt="" style="width:100%;max-height:320px;object-fit:contain;background:#F4F7FD;border-radius:12px;border:1px solid #E8EEF8;display:block"></div>';
       }).join('')+'</div>'+
       '<div class="kv"><span>الحالة</span><b>'+rxChip(r.status)+
         (r.status==='new'&&r.wait_min!=null?' <span class="pill'+(r.wait_min>=15?' warn':'')+'">بقالها '+num(r.wait_min)+' د</span>':'')+'</b></div>'+
@@ -1132,7 +1145,7 @@
       }
       if(r.pharmacist_note) h+='<div class="kv"><span>ملاحظتك</span><b>'+esc(r.pharmacist_note)+'</b></div>';
     }
-    $('rxBody').innerHTML=h;
+    $('rxBody').innerHTML=h; rxImgFill($('rxBody'));
     if(editable){
       $('rxAddItem').addEventListener('click',function(){
         var w=document.createElement('div'); w.innerHTML=rxItemRow({});
