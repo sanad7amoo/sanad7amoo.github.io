@@ -1003,7 +1003,7 @@
         '<div class="pager" id="rxPager"></div>'+
       '</div>'+
       '<div class="panel"><div class="ph"><h3>إزاي بتشتغل</h3></div><div class="pb">'+
-        '<div class="opsub" style="margin:0">الزبون بيبعت صورة الروشتة من التطبيق ← انت تحدد السعر وتبعته ← الزبون يوافق أو يلغي. العرض صالح ٣٠ دقيقة، وبعد الموافقة الطلب بيدخل على الطلبات والتوصيل.</div>'+
+        '<div class="opsub" style="margin:0">الزبون بيبعت صورة الروشتة من التطبيق ← انت تحدد سعر الدوا وتبعته ← الزبون يوافق أو يلغي. العرض صالح ٣٠ دقيقة، وبعد الموافقة الطلب بيدخل على الطلبات والتوصيل (التوصيل بيتحسب لوحده).</div>'+
       '</div></div>';
     $('rxRefresh').addEventListener('click',loadRx);
     var q=$('rxQ'); q.value=state.rx.q||'';
@@ -1117,14 +1117,14 @@
       h+='<div style="margin-top:14px"><div style="font-size:12.5px;font-weight:800;color:#7A88A3;margin-bottom:6px">أصناف الروشتة (اختياري — بتظهر للزبون مع السعر)</div>'+
         '<div id="rxItems">'+items.map(rxItemRow).join('')+'</div>'+
         '<button type="button" class="btn soft sm" id="rxAddItem">+ ضيف صنف</button></div>'+
-        '<div class="fld" style="margin-top:12px"><label>السعر الإجمالي (ج.م)</label>'+
+        '<div class="fld" style="margin-top:12px"><label>سعر الدوا (ج.م) — من غير التوصيل</label>'+
         '<input class="inp mono" id="rxPrice" inputmode="decimal" placeholder="0" value="'+(r.price!=null?esc(r.price):'')+'"></div>'+
         '<div class="fld"><label>ملاحظة للزبون (اختياري)</label>'+
         '<input class="inp" id="rxNote" placeholder="مثال: الصنف التالت مش متوفر، حطيت بديل" value="'+esc(r.pharmacist_note||'')+'"></div>'+
-        '<div class="opsub" style="margin-top:4px">العرض بيتبعت للزبون بإشعار وصالح ٣٠ دقيقة.</div>';
+        '<div class="opsub" style="margin-top:4px">التوصيل بيتحسب لوحده على حسب منطقة العميل — السعر ده للدوا بس. العرض بيتبعت للزبون بإشعار وصالح ٣٠ دقيقة.</div>';
     } else {
       if(r.price!=null){
-        h+='<div class="sums"><div class="big"><span>السعر</span><b>'+egp(r.price)+'</b></div></div>';
+        h+='<div class="sums"><div class="big"><span>سعر الدوا</span><b>'+egp(r.price)+'</b></div></div>';
       }
       if(r.items&&r.items.length){
         h+='<div style="margin-top:12px"><div style="font-size:12.5px;font-weight:800;color:#7A88A3;margin-bottom:6px">الأصناف</div>'+
