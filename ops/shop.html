@@ -1972,7 +1972,7 @@
       p_starts:$('cpStart').value||null,p_ends:$('cpEnd').value||null,p_is_active:$('cpActive').value==='1'};
     if(!body.p_code){ $('cpErr').textContent='اكتب كود الكوبون'; return; }
     $('cpSave').disabled=true;
-    rpc('api_shop_coupon_save',body).then(function(){ toast('اتحفظ الكوبون'); $('couponModal').classList.remove('on'); loadCoupons(); })
+    rpc('api_shop_coupon_save',body).then(function(){ toast('اتحفظ الكوبون'); $('couponModal').classList.remove('on'); loadCoupons(); if($('cdList')) loadCodes(); })
       .catch(function(e){ $('cpErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
       .then(function(){ $('cpSave').disabled=false; });
   });
