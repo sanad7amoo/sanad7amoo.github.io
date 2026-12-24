@@ -313,6 +313,7 @@
       <button class="tab" data-tab="products"><svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5"/><path d="M12 13v7"/></svg>المنتجات</button>
       <button class="tab hide" data-tab="work" id="tabWork"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 16 5-4 3.5 3 3-2.5 4.5 4"/></svg>أعمالي</button>
       <button class="tab" data-tab="offers"><svg viewBox="0 0 24 24"><path d="M4 12 12 4h8v8l-8 8z"/><circle cx="16" cy="8" r="1.4"/></svg>العروض والكوبونات</button>
+      <button class="tab" data-tab="codes"><svg viewBox="0 0 24 24"><path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M9 8v10"/></svg>الأكواد</button>
       <div class="sgrp">الحساب</div>
       <button class="tab" data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>الفلوس</button>
       <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>بيانات المحل</button>
@@ -346,6 +347,7 @@
       <section id="vProfile" class="hide"></section>
       <section id="vReviews" class="hide"></section>
       <section id="vOffers" class="hide"></section>
+      <section id="vCodes" class="hide"></section>
       <section id="vNotifs" class="hide"></section>
       <section id="vSettings" class="hide"></section>
     </div>
@@ -444,7 +446,7 @@
   <div class="mbody">
     <input type="hidden" id="cpId">
     <div class="fld"><label>كود الكوبون</label><input class="inp" id="cpCode" dir="ltr" placeholder="SUMMER10"></div>
-    <div class="grid2"><div class="fld"><label>النوع</label><select class="inp" id="cpKind"><option value="percent">نسبة %</option><option value="amount">مبلغ ثابت</option></select></div>
+    <div class="grid2"><div class="fld"><label>النوع</label><select class="inp" id="cpKind"><option value="percent">نسبة %</option><option value="amount">مبلغ ثابت</option><option value="free_delivery">توصيل مجاني</option></select></div>
       <div class="fld"><label>القيمة</label><input class="inp" id="cpValue" type="number" min="0" step="1" placeholder="10"></div></div>
     <div class="grid2"><div class="fld"><label>أقل قيمة للطلب</label><input class="inp" id="cpMin" type="number" min="0" step="1" placeholder="0"></div>
       <div class="fld"><label>أقصى خصم</label><input class="inp" id="cpMax" type="number" min="0" step="1" placeholder="اختياري"></div></div>
@@ -497,7 +499,7 @@
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_shop_session';
-  var TAB_HASH={ov:'overview',orders:'orders',rx:'prescriptions',stats:'stats',products:'products',work:'work',offers:'offers',money:'money',profile:'profile',reviews:'reviews',notifs:'notifications',settings:'settings'};
+  var TAB_HASH={ov:'overview',orders:'orders',rx:'prescriptions',stats:'stats',products:'products',work:'work',offers:'offers',codes:'codes',money:'money',profile:'profile',reviews:'reviews',notifs:'notifications',settings:'settings'};
   var HASH_TAB={}; for(var k in TAB_HASH){ HASH_TAB[TAB_HASH[k]]=k; }
 
   var state={token:null,name:'',tab:'ov',ov:null,
@@ -640,7 +642,7 @@
     if(openModalId()) $(openModalId()).classList.remove('on');
     [].forEach.call(document.querySelectorAll('#tabs .tab'),function(x){ x.classList.toggle('on', x.getAttribute('data-tab')===t); });
     state.tab=t;
-    ['ov','orders','rx','stats','products','work','offers','money','profile','reviews','notifs','settings'].forEach(function(s){
+    ['ov','orders','rx','stats','products','work','offers','codes','money','profile','reviews','notifs','settings'].forEach(function(s){
       var el=$('v'+s.charAt(0).toUpperCase()+s.slice(1)); if(el) el.classList.toggle('hide', s!==t); });
     if(!noHist){
       var st=history.state||{};
@@ -656,6 +658,7 @@
     if(t==='profile') renderProfile();
     if(t==='reviews') renderReviews();
     if(t==='offers') renderOffers();
+    if(t==='codes') renderCodes();
     if(t==='notifs') renderNotifs();
     if(t==='settings') renderSettings();
     closeDrawer();
@@ -1819,6 +1822,51 @@
       .then(function(){ $('rvSave').disabled=false; });
   });
 
+  /* ---------- أكواد الخصم ---------- */
+  function cdKind(c){
+    var k=(c.value_type||c.kind||'percent');
+    if(k==='amount') return 'خصم '+num(c.value)+' ج.م';
+    if(k==='free_delivery') return 'توصيل مجاني';
+    return 'خصم '+num(c.value)+'%';
+  }
+  function renderCodes(){
+    var v=$('vCodes'); if(!v) return;
+    v.innerHTML='<div class="phead"><h2>أكواد الخصم</h2><div class="sp">'+
+      '<button class="btn or sm" id="cdNew">+ كود جديد</button>'+
+      '<button class="btn soft sm" id="cdRefresh">تحديث</button></div></div>'+
+      '<div class="panel"><div class="ph"><h3>أكواد المحل</h3><span class="tot" id="cdTot"></span></div><div class="tblwrap" id="cdList"></div></div>';
+    $('cdNew').addEventListener('click',function(){ openCoupon(null); });
+    $('cdRefresh').addEventListener('click',loadCodes);
+    loadCodes();
+  }
+  function loadCodes(){
+    var L=$('cdList'); if(!L) return;
+    L.innerHTML='<div class="pb"><div class="skel"></div></div>';
+    rpc('api_shop_coupons',{p_token:state.token}).then(function(rows){
+      state.coupons=rows||[];
+      var tot=$('cdTot'); if(tot) tot.textContent=num(state.coupons.length)+' كود';
+      if(!state.coupons.length){ L.innerHTML='<div class="empty">مفيش أكواد لسه — دوس «+ كود جديد»</div>'; return; }
+      L.innerHTML='<table class="dtbl"><thead><tr><th>الكود</th><th>الخصم</th><th class="hide-sm">حد أدنى</th><th class="hide-sm">ينتهي</th><th>الحالة</th><th></th></tr></thead><tbody>'+
+        state.coupons.map(function(c){
+          var act=(c.is_active!==false)&&(!c.archived_at);
+          return '<tr><td><b class="mono">'+esc(c.code)+'</b>'+(c.title?'<div style="color:#8A98B3;font-size:11.5px">'+esc(c.title)+'</div>':'')+'</td>'+
+            '<td>'+cdKind(c)+'</td>'+
+            '<td class="hide-sm num">'+(c.min_total?num(c.min_total)+' ج.م':'—')+'</td>'+
+            '<td class="hide-sm mono">'+(c.ends_at?esc(String(c.ends_at).slice(0,10)):'—')+'</td>'+
+            '<td><span class="pill '+(act?'on':'warn')+'">'+(act?'شغال':'موقوف')+'</span></td>'+
+            '<td style="white-space:nowrap"><button class="btn soft sm" data-cdedt="'+esc(c.id)+'">تعديل</button> '+
+            '<button class="btn soft sm" data-cdarc="'+esc(c.id)+'">إيقاف</button></td></tr>';
+        }).join('')+'</tbody></table>';
+      [].forEach.call(L.querySelectorAll('[data-cdedt]'),function(b){ b.addEventListener('click',function(){ openCoupon(b.getAttribute('data-cdedt')); }); });
+      [].forEach.call(L.querySelectorAll('[data-cdarc]'),function(b){ b.addEventListener('click',function(){
+        if(!confirm('توقف الكود ده؟')) return;
+        rpc('api_shop_coupon_archive',{p_token:state.token,p_id:b.getAttribute('data-cdarc')})
+          .then(function(){ toast('الكود اتوقف'); loadCodes(); })
+          .catch(function(e){ toast((e&&e.message)||'مش قادر'); });
+      }); });
+    }).catch(function(e){ L.innerHTML='<div class="empty">'+esc((e&&e.message)||'مش قادر أجيب الأكواد')+'</div>'; });
+  }
+
   /* ---------- offers + coupons ---------- */
   function renderOffers(){
     var v=$('vOffers');
@@ -1900,7 +1948,7 @@
         b.addEventListener('click',function(){
           if(!confirm('أرشفة الكوبون؟')) return;
           rpc('api_shop_coupon_archive',{p_token:state.token,p_id:b.getAttribute('data-carc2')})
-            .then(function(){ toast('اتأرشف الكوبون'); loadCoupons(); }).catch(fail);
+            .then(function(){ toast('اتأرشف الكوبون'); loadCoupons(); if($('cdList')) loadCodes(); }).catch(fail);
         });
       });
     }).catch(function(e){ L.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الكوبونات')+'</div>'; });
