@@ -58,9 +58,9 @@ window.SOCIAL = {
       "mainEntityOfPage": "https://sanad7amoo.github.io/dev.html",
       "image": {
         "@type": "ImageObject",
-        "url": "https://sanad7amoo.github.io/dev-photo.jpg",
+        "url": "https://sanad7amoo.github.io/dev-photo-full.jpg",
         "width": 900,
-        "height": 900
+        "height": 1200
       },
       "nationality": { "@type": "Country", "name": "مصر" },
       "homeLocation": { "@type": "Place", "name": "هليه، مركز ببا، بني سويف، مصر" },
@@ -179,12 +179,12 @@ window.SOCIAL = {
   h1{margin:14px 0 0;font-family:'Almarai',sans-serif;font-size:44px;font-weight:800;letter-spacing:-1.4px;line-height:1.12}
   .role{margin-top:8px;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
   .role b{color:var(--orange)}
-  .hero .av{width:92px;height:92px;flex:0 0 auto;border-radius:24px;overflow:hidden;
+  .hero .av{width:108px;flex:0 0 auto;border-radius:22px;overflow:hidden;
     background:linear-gradient(160deg,rgba(245,130,42,.3),rgba(245,130,42,.06));border:1px solid rgba(245,130,42,.35);
     display:grid;place-items:center}
   .hero .av{cursor:zoom-in}
   .hero .av:active{transform:scale(.97)}
-  .hero .av img{width:100%;height:100%;object-fit:cover}
+  .hero .av img{display:block;width:100%;height:auto;object-fit:contain}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
   .chip{font-size:11px;font-weight:800;color:rgba(255,255,255,.72);padding:6px 11px;border-radius:999px;
     background:rgba(255,255,255,.05);border:1px solid var(--stroke)}
@@ -287,7 +287,7 @@ window.SOCIAL = {
         <span class="chip">لوحة تحكم</span>
       </div>
     </div>
-    <div class="av" id="avPhoto" role="button" tabindex="0" aria-label="كبّر صورة محمد عيد جمعه"><img src="/dev-photo.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
+    <div class="av" id="avPhoto" role="button" tabindex="0" aria-label="كبّر صورة محمد عيد جمعه"><img src="/dev-photo-full.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
   </div>
 </div>
 
@@ -299,7 +299,7 @@ window.SOCIAL = {
 
 <div class="lb" id="photoLb" role="dialog" aria-modal="true" aria-label="صورة محمد عيد جمعه">
   <button class="x" id="lbClose" aria-label="اقفل الصورة">✕</button>
-  <img src="/dev-photo.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند">
+  <img src="/dev-photo-full.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند">
   <div class="cap">محمد عيد جمعه · مطوّر تطبيق سند</div>
 </div>
 
