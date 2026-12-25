@@ -3,11 +3,17 @@ Allow: /
 Disallow: /admin/
 Disallow: /ops/
 Disallow: /preview/
+Disallow: /app/
+Disallow: /files/
+Disallow: /dl/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
 Disallow: /ops/
 Disallow: /preview/
+Disallow: /app/
+Disallow: /files/
+Disallow: /dl/
 
 Sitemap: https://sanad7amoo.github.io/sitemap.xml
