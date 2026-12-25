@@ -8,12 +8,61 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E1A3C">
-<title>سند — صفحة المحل</title>
-<meta name="description" content="بيانات ومنتجات وتقييمات المحلات على سند">
+<title>صفحة المحل — سند | دليل محلات سمسطا</title>
+<meta name="description" content="صفحة المحل على سند — دليل محلات وخدمات سمسطا، بني سويف: منتجات وأسعار، تقييمات، عنوان ورقم المحل، وتوصيل.">
+<meta name="keywords" content="صفحة المحل, سند, دليل سمسطا, محلات سمسطا, مطاعم سمسطا, توصيل سمسطا, بني سويف">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="محمد عيد">
+<link rel="canonical" href="https://sanad7amoo.github.io/s/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="سند — صفحة المحل">
-<meta property="og:description" content="شوف بيانات المحل والمنتجات والتقييمات وحمّل تطبيق سند">
+<meta property="og:site_name" content="سند">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://sanad7amoo.github.io/s/">
+<meta property="og:title" content="صفحة المحل — سند | دليل محلات سمسطا">
+<meta property="og:description" content="شوف بيانات المحل والمنتجات والتقييمات والعنوان — سند، دليل محلات سمسطا، بني سويف.">
 <meta property="og:image" content="https://sanad7amoo.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="سند — دليل محلات سمسطا">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="صفحة المحل — سند | دليل محلات سمسطا">
+<meta name="twitter:description" content="بيانات المحل والمنتجات والتقييمات والعنوان — سند، دليل محلات سمسطا.">
+<meta name="twitter:image" content="https://sanad7amoo.github.io/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://sanad7amoo.github.io/#developer",
+      "name": "محمد عيد",
+      "alternateName": "حمو",
+      "jobTitle": "مطوّر تطبيق سند وموقع دليل سمسطا",
+      "url": "https://sanad7amoo.github.io/",
+      "worksFor": { "@id": "https://sanad7amoo.github.io/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://sanad7amoo.github.io/#organization",
+      "name": "سند",
+      "alternateName": "دليل سمسطا",
+      "url": "https://sanad7amoo.github.io/",
+      "logo": "https://sanad7amoo.github.io/icons/icon-512.png",
+      "founder": { "@id": "https://sanad7amoo.github.io/#developer" },
+      "author": { "@id": "https://sanad7amoo.github.io/#developer" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://sanad7amoo.github.io/s/#webpage",
+      "url": "https://sanad7amoo.github.io/s/",
+      "name": "صفحة المحل — سند | دليل محلات سمسطا",
+      "inLanguage": "ar-EG",
+      "isPartOf": { "@id": "https://sanad7amoo.github.io/#website" },
+      "author": { "@id": "https://sanad7amoo.github.io/#developer" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -181,7 +230,7 @@
         <div id="rList"></div>
       </div>
 
-      <div class="brandline">صفحة المحل على <a href="https://sanad7amoo.github.io/">سند</a></div>
+      <div class="brandline">صفحة المحل على <a href="https://sanad7amoo.github.io/">سند</a> · تطوير: محمد عيد</div>
     </div>
   </div>
 
@@ -290,14 +339,50 @@
     $('notfound').classList.remove('hide');
   }
 
+  /* ---------- SEO: عنوان ووصف وكانونيكال وبيانات منظمة للمحل ---------- */
+  function seoShop(b){
+    try{
+      var slug=b.slug||getSlug();
+      var url='https://sanad7amoo.github.io/s/'+(slug?('?b='+encodeURIComponent(slug)):'');
+      var kind=(b.category&&String(b.category).trim())?String(b.category).trim():'محل';
+      var title=b.name+' — '+kind+' في سمسطا | سند';
+      var base=(b.description?String(b.description).trim():(b.name+' — '+kind+' في سمسطا، بني سويف'));
+      var desc=base.slice(0,150)+' — سند، دليل محلات سمسطا.';
+      var set=function(sel,val){ var e=document.querySelector(sel); if(e) e.setAttribute('content',val); };
+      document.title=title;
+      set('meta[name="description"]',desc);
+      set('meta[property="og:title"]',title);
+      set('meta[property="og:description"]',desc);
+      set('meta[name="twitter:title"]',title);
+      set('meta[name="twitter:description"]',desc);
+      set('meta[property="og:url"]',url);
+      var can=document.querySelector('link[rel="canonical"]'); if(can) can.setAttribute('href',url);
+      if(b.image_url){
+        set('meta[property="og:image"]',b.image_url);
+        set('meta[name="twitter:image"]',b.image_url);
+      }
+      var ld={
+        '@context':'https://schema.org','@type':'LocalBusiness','@id':url+'#business',
+        'name':b.name,'url':url,
+        'description':(b.description||(b.name+' — '+kind+' في سمسطا، بني سويف')),
+        'image':b.image_url||'https://sanad7amoo.github.io/og.jpg',
+        'address':{'@type':'PostalAddress','streetAddress':b.address||'سمسطا','addressLocality':'سمسطا','addressRegion':'بني سويف','addressCountry':'EG'},
+        'areaServed':{'@type':'City','name':'سمسطا'},
+        'parentOrganization':{'@id':'https://sanad7amoo.github.io/#organization'}
+      };
+      if(b.phone) ld.telephone=String(b.phone);
+      if(b.opening_hours) ld.openingHours=String(b.opening_hours);
+      if(b.lat&&b.lon) ld.geo={'@type':'GeoCoordinates','latitude':Number(b.lat),'longitude':Number(b.lon)};
+      if(b.rating_avg&&Number(b.rating_avg)>0){
+        ld.aggregateRating={'@type':'AggregateRating','ratingValue':Number(b.rating_avg),'bestRating':5,'ratingCount':Math.max(1,Number(b.rating_count||1))};
+      }
+      var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld);
+      document.head.appendChild(s);
+    }catch(e){}
+  }
+
   function render(b){
-    document.title=b.name+' — سند';
-    var ogt=document.querySelector('meta[property="og:title"]');
-    if(ogt) ogt.setAttribute('content',b.name+' — سند');
-    var ogd=document.querySelector('meta[name="description"]');
-    if(ogd && b.description) ogd.setAttribute('content',String(b.description).slice(0,150));
-    var ogi=document.querySelector('meta[property="og:image"]');
-    if(ogi && b.image_url) ogi.setAttribute('content',b.image_url);
+    seoShop(b);
 
     $('bName').textContent=b.name;
     var meta=[b.category,b.area].filter(Boolean).join(' · ');
