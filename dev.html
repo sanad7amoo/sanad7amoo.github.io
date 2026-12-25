@@ -161,9 +161,14 @@ window.SOCIAL = {
 
   header{padding:26px 18px 6px}
   .bar{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.4)}
-  .bar .mk{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.75)}
-  .bar img{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.2)}
+  .bar .mk{display:flex;align-items:center;flex:0 0 auto;letter-spacing:0}
+  .bar .mk img{width:44px;height:44px;min-width:44px;display:block;border-radius:13px;
+    box-shadow:0 8px 20px rgba(0,0,0,.38);object-fit:cover}
   .bar .live{display:flex;align-items:center;gap:6px}
+  @media (min-width:640px){
+    .bar{font-size:11px}
+    .bar .mk img{width:56px;height:56px;min-width:56px;border-radius:16px}
+  }
   .bar .live i{width:5px;height:5px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
 
   /* hero card */
@@ -308,7 +313,7 @@ window.SOCIAL = {
 <body>
 <header>
   <div class="bar">
-    <span class="mk"><img src="/hamo.png" alt="سند"> سند</span>
+    <span class="mk"><img src="/logo-128.png" srcset="/logo-128.png 1x, /logo-256.png 2x" width="44" height="44" alt="سند"></span>
     <span class="live"><i></i> كلام من صاحب التطبيق</span>
   </div>
 </header>
