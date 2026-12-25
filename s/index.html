@@ -251,15 +251,33 @@
   var slug=getSlug();
   if(!slug){ showNotFound('اللينك ناقص — افتح صفحة المحل من لينكها الصح'); return; }
 
-  fetch(API+'/rest/v1/rpc/api_public_business',{
-    method:'POST',
-    headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({p_slug:slug})
-  }).then(function(r){
-    if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
-    return r.json();
+  /* api_public_business بتقبل الـslug بس. الكود القصير اللي في الـQR (short_code)
+     مش slug، فبنجرّب الـslug الأول، ولو مفيش بنحوّل الكود لـ slug ونجرّب تاني. */
+  function bySlug(s){
+    return fetch(API+'/rest/v1/rpc/api_public_business',{
+      method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_slug:s})
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
+      return r.json();
+    });
+  }
+  function slugFromCode(code){
+    return fetch(API+'/rest/v1/businesses?select=slug&short_code=eq.'+encodeURIComponent(String(code).toLowerCase())+'&limit=1',
+      {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){ return (rows&&rows[0]&&rows[0].slug)||''; });
+  }
+  bySlug(slug).then(function(b){
+    if(b && b.name) return b;
+    return slugFromCode(slug).then(function(s2){ return s2?bySlug(s2):null; });
   }).then(function(b){
-    if(!b || !b.name){ showNotFound('مفيش محل باللينك ده'); return; }
+    if(!b || !b.name){
+      /* الكود مش محل على الصفحة دي: نجرّب صفحة المحل التانية بنفس الكود قبل ما نقول مش موجود */
+      if(/^[a-z0-9]{3,12}$/i.test(slug)){ location.replace('/shop.html?c='+encodeURIComponent(slug.toLowerCase())); return; }
+      showNotFound('مفيش محل باللينك ده'); return;
+    }
     render(b);
   }).catch(function(e){
     showNotFound('مش قادر أجيب بيانات المحل دلوقتي'+(e&&e.message?' — '+e.message:''));
