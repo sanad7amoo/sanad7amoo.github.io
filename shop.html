@@ -436,13 +436,31 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
   }
 
   /* ---------- SEO: عنوان ووصف وكانونيكال وبيانات منظمة لكل محل ---------- */
+  /* نوع النشاط حسب تصنيف المحل — لبيانات schema.org */
+  function ldType(cat,kind){
+    var c=String(cat||'');
+    if(/صيدلي/.test(c)) return 'Pharmacy';
+    if(/كافيه|قهوة|شاي/.test(c)) return 'CafeOrCoffeeShop';
+    if(/حلويات|فطائر/.test(c)) return 'Bakery';
+    if(/سوبر ماركت|بقالة|ألبان/.test(c)) return 'GroceryStore';
+    if(/مطعم|مشويات|شاورما|برجر|بيتزا|كشري|مندي|سمك|مصري|فول|ساندوتش|دجاج|شرقي|آيس كريم|عصائر/.test(c)) return 'Restaurant';
+    if(/كوافير|تجميل|بشرة|مانيكير|مكياج/.test(c)) return 'BeautySalon';
+    if(/ملابس|حريمي|رجالي|أطفالي|داخلي|فساتين|سواريه/.test(c)) return 'ClothingStore';
+    if(kind==='food') return 'Restaurant';
+    if(kind==='clothing') return 'ClothingStore';
+    if(kind==='retail') return 'Store';
+    return 'LocalBusiness';
+  }
+
   function seoShop(b,cat){
     try{
       var url='https://sanad7amoo.github.io/shop.html?id='+encodeURIComponent(b.id||'');
       var kind=(cat&&String(cat).trim())?String(cat).trim():'محل';
-      var title=b.name+' — '+kind+' في سمسطا | سند';
-      var base=(b.description?String(b.description).trim():(b.name+' على سند — '+kind+' في سمسطا، بني سويف'));
-      var desc=base.slice(0,150)+' — سند، دليل محلات سمسطا.';
+      var area='سمسطا';
+      var addr=(b.address&&String(b.address).trim())?String(b.address).trim():(area+'، بني سويف');
+      var title=b.name+' — '+kind+' في '+area+' | سند';
+      var base=(b.description&&String(b.description).trim())?String(b.description).trim():(b.name+' — '+kind+' في '+area+'.');
+      var desc=(base+' '+addr+' — تليفون وتقييمات ومنتجات على سند.').slice(0,158);
       var set=function(sel,val){ var e=document.querySelector(sel); if(e) e.setAttribute('content',val); };
       document.title=title;
       set('meta[name="description"]',desc);
@@ -457,9 +475,9 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
         set('meta[name="twitter:image"]',b.image_url);
       }
       var ld={
-        '@context':'https://schema.org','@type':'LocalBusiness','@id':url+'#business',
+        '@context':'https://schema.org','@type':ldType(kind,SHOP_KIND),'@id':url+'#business',
         'name':b.name,'url':url,
-        'description':(b.description||('صفحة '+b.name+' على سند — '+kind+' في سمسطا، بني سويف')),
+        'description':(b.description||('صفحة '+b.name+' على سند — '+kind+' في '+area+'، بني سويف')),
         'image':b.image_url||'https://sanad7amoo.github.io/og.jpg',
         'address':{'@type':'PostalAddress','streetAddress':b.address||'سمسطا','addressLocality':'سمسطا','addressRegion':'بني سويف','addressCountry':'EG'},
         'areaServed':{'@type':'City','name':'سمسطا'},
