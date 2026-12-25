@@ -58,9 +58,9 @@ window.SOCIAL = {
       "mainEntityOfPage": "https://sanad7amoo.github.io/dev.html",
       "image": {
         "@type": "ImageObject",
-        "url": "https://sanad7amoo.github.io/dev-photo-full.jpg",
-        "width": 900,
-        "height": 1200
+        "url": "https://sanad7amoo.github.io/dev-photo-hd.jpg",
+        "width": 960,
+        "height": 1280
       },
       "nationality": { "@type": "Country", "name": "مصر" },
       "homeLocation": { "@type": "Place", "name": "هليه، مركز ببا، بني سويف، مصر" },
@@ -179,12 +179,12 @@ window.SOCIAL = {
   h1{margin:14px 0 0;font-family:'Almarai',sans-serif;font-size:44px;font-weight:800;letter-spacing:-1.4px;line-height:1.12}
   .role{margin-top:8px;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
   .role b{color:var(--orange)}
-  .hero .av{width:108px;flex:0 0 auto;border-radius:22px;overflow:hidden;
+  .hero .av{width:88px;height:88px;flex:0 0 auto;border-radius:22px;overflow:hidden;
     background:linear-gradient(160deg,rgba(245,130,42,.3),rgba(245,130,42,.06));border:1px solid rgba(245,130,42,.35);
     display:grid;place-items:center}
   .hero .av{cursor:zoom-in}
   .hero .av:active{transform:scale(.97)}
-  .hero .av img{display:block;width:100%;height:auto;object-fit:contain}
+  .hero .av img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
   .chip{font-size:11px;font-weight:800;color:rgba(255,255,255,.72);padding:6px 11px;border-radius:999px;
     background:rgba(255,255,255,.05);border:1px solid var(--stroke)}
@@ -197,13 +197,18 @@ window.SOCIAL = {
   .st span{display:block;font-size:10.5px;font-weight:700;line-height:1.5;color:rgba(255,255,255,.62);margin-top:5px;letter-spacing:0}
 
   /* lightbox للصورة */
-  .lb{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
-    background:rgba(6,10,22,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:16px}
-  .lb.on{display:flex}
-  .lb img{max-width:100%;max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:20px;
-    border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .lb{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,10,22,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:16px;
+    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+  .lb.on{opacity:1;visibility:visible}
+  .lb img{max-width:min(100%,960px);max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:20px;
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.7);
+    transform:scale(.9);opacity:.5;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+  .lb.on img{transform:scale(1);opacity:1}
   .lb .x{position:absolute;top:16px;left:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
-    background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+    background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;
+    transform:scale(.8);transition:transform .3s cubic-bezier(.2,.8,.2,1) .06s}
+  .lb.on .x{transform:scale(1)}
   .lb .cap{position:absolute;bottom:22px;right:0;left:0;text-align:center;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}
 
   section{margin-top:14px;padding:20px 18px 6px}
@@ -227,6 +232,10 @@ window.SOCIAL = {
   .q{border-radius:16px;padding:14px 15px;background:var(--card);border:1px solid var(--stroke)}
   .q b{display:block;font-family:'Almarai',sans-serif;font-size:16.5px;font-weight:800;margin-bottom:6px}
   .q span{display:block;font-size:14px;color:rgba(255,255,255,.6);line-height:1.85}
+  .q.soon{background:linear-gradient(160deg,rgba(245,130,42,.12),rgba(255,255,255,.03));border-color:rgba(245,130,42,.3)}
+  .q.soon b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .q.soon b:after{content:'قريب';font-family:'Tajawal',sans-serif;font-size:10px;font-weight:900;color:#FFC79A;
+    background:rgba(245,130,42,.18);border:1px solid rgba(245,130,42,.45);padding:3px 8px;border-radius:999px;letter-spacing:.4px}
 
   /* timeline */
   .tl{position:relative;margin-top:4px}
@@ -260,9 +269,37 @@ window.SOCIAL = {
   footer .soc{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
   footer .soc a{font-size:11px;font-weight:800;padding:7px 12px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7)}
 
-  .rev{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+  .rev{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1)}
   .rev.in{opacity:1;transform:none}
+  .rev .c,.rev .q,.rev .n,.rev .st{opacity:0;transform:translateY(14px);
+    transition:opacity .6s cubic-bezier(.22,.7,.2,1),transform .6s cubic-bezier(.22,.7,.2,1)}
+  .rev.in .c,.rev.in .q,.rev.in .n,.rev.in .st{opacity:1;transform:none}
+  .rev.in .c:nth-child(2),.rev.in .q:nth-child(2),.rev.in .n:nth-child(2),.rev.in .st:nth-child(2){transition-delay:.09s}
+  .rev.in .c:nth-child(3),.rev.in .q:nth-child(3),.rev.in .n:nth-child(3),.rev.in .st:nth-child(3){transition-delay:.18s}
+  .rev.in .q:nth-child(4),.rev.in .n:nth-child(4),.rev.in .st:nth-child(4){transition-delay:.27s}
+  .rev.in .q:nth-child(5){transition-delay:.36s}
+
+  /* motion: float + ambient glow + press feedback */
+  html{scroll-behavior:smooth}
+  .hero .av img{animation:floaty 7.5s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}
+  .hero:before{animation:glow 16s ease-in-out infinite alternate}
+  @keyframes glow{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}
+    100%{transform:translate3d(26px,20px,0) scale(1.22);opacity:1}}
+  a,button{-webkit-tap-highlight-color:transparent}
+  .b1,.b2,footer .soc a,.chip{transition:transform .18s cubic-bezier(.2,.7,.2,1),filter .18s ease}
+  .b1:active,.b2:active,footer .soc a:active,.chip:active{transform:scale(.965)}
+  .b1:hover{filter:brightness(1.06)}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .rev,.rev .c,.rev .q,.rev .n,.rev .st{opacity:1!important;transform:none!important;transition:none!important}
+    .hero .av img,.hero:before{animation:none!important}
+    .lb,.lb img,.lb .x{transition:none!important}
+    .lb img,.lb .x{transform:none!important}
+  }
 </style>
+<noscript><style>.rev,.rev .c,.rev .q,.rev .n,.rev .st{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="preload" href="/fonts/almarai-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
@@ -287,19 +324,19 @@ window.SOCIAL = {
         <span class="chip">لوحة تحكم</span>
       </div>
     </div>
-    <div class="av" id="avPhoto" role="button" tabindex="0" aria-label="كبّر صورة محمد عيد جمعه"><img src="/dev-photo-full.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
+    <div class="av" id="avPhoto" role="button" tabindex="0" aria-label="كبّر صورة محمد عيد جمعه"><img src="/dev-photo-hd.jpg" width="960" height="1280" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
   </div>
 </div>
 
 <div class="stats rev">
-  <div class="st"><b>١</b><span>مركز واحد بس: سمسطا</span></div>
-  <div class="st"><b>٢٠٢٦</b><span>المشروع بدأ سنة ٢٠٢٦</span></div>
-  <div class="st"><b>٣</b><span>التطبيق والموقع ولوحة التحكم</span></div>
+  <div class="st"><b data-count="1">١</b><span>مركز واحد بس: سمسطا</span></div>
+  <div class="st"><b data-count="2026">٢٠٢٦</b><span>المشروع بدأ سنة ٢٠٢٦</span></div>
+  <div class="st"><b data-count="3">٣</b><span>التطبيق والموقع ولوحة التحكم</span></div>
 </div>
 
 <div class="lb" id="photoLb" role="dialog" aria-modal="true" aria-label="صورة محمد عيد جمعه">
   <button class="x" id="lbClose" aria-label="اقفل الصورة">✕</button>
-  <img src="/dev-photo-full.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند">
+  <img src="/dev-photo-hd.jpg" width="960" height="1280" alt="محمد عيد جمعه — مطوّر تطبيق سند">
   <div class="cap">محمد عيد جمعه · مطوّر تطبيق سند</div>
 </div>
 
@@ -350,6 +387,7 @@ window.SOCIAL = {
     <div class="q"><b>نفسك تاكل من مطعم؟</b><span>افتح التطبيق، شوف المطاعم اللي في سمسطا، واختار اللي نفسك فيه واطلبه.</span></div>
     <div class="q"><b>عاوز حاجة توصلك لحد باب البيت؟</b><span>اطلب من المحل اللي محتاجه، والطلب يوصلك لحد عندك.</span></div>
     <div class="q"><b>محتاج رقم دكتور أو صنايعي؟</b><span>في تاب دليل الأرقام: دكاترة وصنايعية وخدمات وأرقام طوارئ، ترن أو تكلّم على واتساب من غير ما تدوّر في الجروبات.</span></div>
+    <div class="q soon"><b>عاوز عربية أو موتوسيكل يوصلك مشوارك؟</b><span>دي جاية قريب، ولسه مش في التطبيق دلوقتي.</span></div>
   </div>
 </section>
 
@@ -408,10 +446,32 @@ window.SOCIAL = {
     document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&lb.classList.contains('on')) close(); });
   })();
 
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function toAr(n){ return String(n).split('').map(function(d){ return AR[+d] || d; }).join(''); }
+  function countUp(el){
+    var target=+el.getAttribute('data-count'), dur=1000, t0=null;
+    if(reduce || !target){ el.textContent=toAr(target); return; }
+    function step(t){ if(!t0)t0=t; var p=Math.min(1,(t-t0)/dur); var e=1-Math.pow(1-p,3);
+      el.textContent=toAr(Math.round(target*e)); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+
+  if(!('IntersectionObserver' in window)){ document.querySelectorAll('.rev').forEach(function(el){ el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(countUp); }); }
+
   var ro=new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target);} });
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(countUp); ro.unobserve(e.target);} });
   },{threshold:.1});
   document.querySelectorAll('.rev').forEach(function(el){ro.observe(el)});
+
+  /* parallax خفيف لصورة الهيرو */
+  if(!reduce){
+    var avP=document.getElementById('avPhoto'), ticking=false;
+    function par(){ ticking=false; var y=window.scrollY||window.pageYOffset||0;
+      if(y<520) avP.style.transform='translate3d(0,'+(y*0.06).toFixed(2)+'px,0)'; }
+    window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(par); } },{passive:true});
+  }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
 </body>
