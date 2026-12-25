@@ -10,13 +10,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script>
-/* روابط المحلات القصيرة: /s/<code> → /shop.html?c=<code>
-   GitHub Pages مبيعملش routing، فالـ404 هو اللي بياخد المسار ويودّي على صفحة المحل. */
+/* روابط المحلات القصيرة: /s/<code> أو /s/<slug> → /s/?b=<code>
+   GitHub Pages مبيعملش routing، فالـ404 هو اللي بياخد المسار ويودّي على صفحة المحل.
+   أي مسار تاني بيفضل صفحة «الصفحة مش موجودة» زي ما هي. */
 (function(){
-  var m = /^\/s\/([a-z0-9]{3,12})\/?$/i.exec(location.pathname || '');
-  if (m) {
-    location.replace('/shop.html?c=' + encodeURIComponent(m[1].toLowerCase()) + (location.hash || ''));
-  }
+  var m = /^\/s\/([^\/]+)\/?$/.exec(location.pathname || '');
+  if (!m) return;
+  var seg = m[1];
+  try { seg = decodeURIComponent(seg); } catch (e) {}
+  seg = (seg || '').trim();
+  /* ملفات حقيقية جوه /s/ (زي index.html) متتحولش */
+  if (!seg || seg.indexOf('.') !== -1) return;
+  var extra = location.search || '';
+  if (/[?&]b=/.test(extra)) extra = '';
+  location.replace('/s/?b=' + encodeURIComponent(seg) + extra + (location.hash || ''));
 })();
 </script>
 <style>
