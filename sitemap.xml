@@ -25,6 +25,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sanad7amoo.github.io/dev.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://sanad7amoo.github.io/s/</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>
