@@ -182,6 +182,8 @@ window.SOCIAL = {
   .hero .av{width:92px;height:92px;flex:0 0 auto;border-radius:24px;overflow:hidden;
     background:linear-gradient(160deg,rgba(245,130,42,.3),rgba(245,130,42,.06));border:1px solid rgba(245,130,42,.35);
     display:grid;place-items:center}
+  .hero .av{cursor:zoom-in}
+  .hero .av:active{transform:scale(.97)}
   .hero .av img{width:100%;height:100%;object-fit:cover}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
   .chip{font-size:11px;font-weight:800;color:rgba(255,255,255,.72);padding:6px 11px;border-radius:999px;
@@ -192,7 +194,17 @@ window.SOCIAL = {
   .st{border-radius:16px;padding:13px 10px;text-align:center;background:var(--card);border:1px solid var(--stroke)}
   .st b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px}
   .st b em{font-style:normal;color:var(--orange)}
-  .st span{display:block;font-size:9.5px;font-weight:800;color:rgba(255,255,255,.42);margin-top:3px;letter-spacing:.3px}
+  .st span{display:block;font-size:10.5px;font-weight:700;line-height:1.5;color:rgba(255,255,255,.62);margin-top:5px;letter-spacing:0}
+
+  /* lightbox للصورة */
+  .lb{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+    background:rgba(6,10,22,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:16px}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:20px;
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .lb .x{position:absolute;top:16px;left:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .lb .cap{position:absolute;bottom:22px;right:0;left:0;text-align:center;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}
 
   section{margin-top:14px;padding:20px 18px 6px}
   .h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
@@ -209,6 +221,12 @@ window.SOCIAL = {
   .c .ico svg{width:17px;height:17px;stroke:rgba(255,255,255,.85);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .c b{display:block;font-family:'Almarai',sans-serif;font-size:17px;font-weight:800;margin-bottom:5px}
   .c span{display:block;font-size:14px;color:rgba(255,255,255,.55);line-height:1.85}
+
+  /* أسئلة وأجوبة */
+  .qa{display:grid;gap:9px}
+  .q{border-radius:16px;padding:14px 15px;background:var(--card);border:1px solid var(--stroke)}
+  .q b{display:block;font-family:'Almarai',sans-serif;font-size:16.5px;font-weight:800;margin-bottom:6px}
+  .q span{display:block;font-size:14px;color:rgba(255,255,255,.6);line-height:1.85}
 
   /* timeline */
   .tl{position:relative;margin-top:4px}
@@ -269,14 +287,20 @@ window.SOCIAL = {
         <span class="chip">لوحة تحكم</span>
       </div>
     </div>
-    <div class="av"><img src="/dev-photo.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
+    <div class="av" id="avPhoto" role="button" tabindex="0" aria-label="كبّر صورة محمد عيد جمعه"><img src="/dev-photo.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند"></div>
   </div>
 </div>
 
 <div class="stats rev">
-  <div class="st"><b>١</b><span>مركز</span></div>
-  <div class="st"><b>٢٠٢٦</b><span>البداية</span></div>
-  <div class="st"><b>٣</b><span>حاجات عملتها</span></div>
+  <div class="st"><b>١</b><span>مركز واحد بس: سمسطا</span></div>
+  <div class="st"><b>٢٠٢٦</b><span>المشروع بدأ سنة ٢٠٢٦</span></div>
+  <div class="st"><b>٣</b><span>التطبيق والموقع ولوحة التحكم</span></div>
+</div>
+
+<div class="lb" id="photoLb" role="dialog" aria-modal="true" aria-label="صورة محمد عيد جمعه">
+  <button class="x" id="lbClose" aria-label="اقفل الصورة">✕</button>
+  <img src="/dev-photo.jpg" alt="محمد عيد جمعه — مطوّر تطبيق سند">
+  <div class="cap">محمد عيد جمعه · مطوّر تطبيق سند</div>
 </div>
 
 <section class="rev">
@@ -322,8 +346,11 @@ window.SOCIAL = {
     <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h9v8H3z"/><path d="M12 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span>
     <h2>التطبيق بيعمل إيه</h2>
   </div>
-  <p>من المطاعم والمحلات: تطلب الأكل أو الحاجة اللي محتاجها، وتتبعت لحد باب البيت — زي أوبر، بس لسمسطا.</p>
-  <p>ومن <b>دليل الأرقام</b>: تلاقي الدكاترة والصنايعية والخدمات وأرقام الطوارئ، وترن أو تكلّم على واتساب من غير ما تدوّر في الجروبات.</p>
+  <div class="qa">
+    <div class="q"><b>نفسك تاكل من مطعم؟</b><span>افتح التطبيق، شوف المطاعم اللي في سمسطا، واختار اللي نفسك فيه واطلبه.</span></div>
+    <div class="q"><b>عاوز حاجة توصلك لحد باب البيت؟</b><span>اطلب من المحل اللي محتاجه، والطلب يوصلك لحد عندك.</span></div>
+    <div class="q"><b>محتاج رقم دكتور أو صنايعي؟</b><span>في تاب دليل الأرقام: دكاترة وصنايعية وخدمات وأرقام طوارئ، ترن أو تكلّم على واتساب من غير ما تدوّر في الجروبات.</span></div>
+  </div>
 </section>
 
 <section class="rev">
@@ -366,6 +393,19 @@ window.SOCIAL = {
     document.querySelectorAll('#mySocial a').forEach(function(a){
       var v=S[a.dataset.s]; if(v){ a.href=v; a.hidden=false; a.target='_blank'; a.rel='noopener'; }
     });
+  })();
+
+  /* تكبير الصورة */
+  (function(){
+    var av=document.getElementById('avPhoto'), lb=document.getElementById('photoLb'), x=document.getElementById('lbClose');
+    if(!av||!lb) return;
+    function open(e){ if(e) e.preventDefault(); lb.classList.add('on'); document.body.style.overflow='hidden'; x.focus(); }
+    function close(){ lb.classList.remove('on'); document.body.style.overflow=''; av.focus(); }
+    av.addEventListener('click', open);
+    av.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ open(e); } });
+    x.addEventListener('click', close);
+    lb.addEventListener('click', function(e){ if(e.target===lb||e.target.tagName==='IMG') close(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&lb.classList.contains('on')) close(); });
   })();
 
   var ro=new IntersectionObserver(function(es){
