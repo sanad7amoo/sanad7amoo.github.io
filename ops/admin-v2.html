@@ -1182,17 +1182,40 @@
   });
 
   /* ---------- upload ---------- */
+  /* تصغير الصور قبل الرفع: أقصى بعد 900px وWebP */
+  function shrinkImage(file){
+    return new Promise(function(resolve){
+      var MAX=900, Q=0.82, img=new Image(), u=URL.createObjectURL(file);
+      img.onload=function(){
+        var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(!w||!h){ URL.revokeObjectURL(u); resolve(null); return; }
+        var sc=Math.min(1,MAX/Math.max(w,h));
+        var cw=Math.max(1,Math.round(w*sc)), ch=Math.max(1,Math.round(h*sc));
+        var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+        var ctx=cv.getContext('2d');
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);
+        ctx.drawImage(img,0,0,cw,ch);
+        URL.revokeObjectURL(u);
+        if(!cv.toBlob){ resolve(null); return; }
+        cv.toBlob(function(b){ resolve(b||null); },'image/webp',Q);
+      };
+      img.onerror=function(){ URL.revokeObjectURL(u); resolve(null); };
+      img.src=u;
+    });
+  }
   function uploadImage(file,prefix){
     if(!file) return Promise.resolve(null);
-    var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-    if(['jpg','jpeg','png','webp'].indexOf(ext)<0) ext='jpg';
-    var path='pending/'+(prefix||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
-    return fetch(API+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',
-      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg'},
-      body:file}).then(function(r){
-        if(!r.ok) return r.text().then(function(t){ throw new Error('الرفع فشل: '+t.slice(0,120)); });
-        return API+'/storage/v1/object/public/'+BUCKET+'/'+path;
-      });
+    if(file.size>10*1024*1024) return Promise.reject(new Error('الصورة كبيرة جدًا (أكثر من ١٠ ميجا). صغّرها وجرب تاني.'));
+    return shrinkImage(file).then(function(blob){
+      if(!blob) throw new Error('الصورة مش مقروءة أو المتصفح مش بيدعم الضغط');
+      var path='pending/'+(prefix||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.webp';
+      return fetch(API+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',
+        headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'image/webp'},
+        body:blob}).then(function(r){
+          if(!r.ok) return r.text().then(function(t){ throw new Error('الرفع فشل: '+t.slice(0,120)); });
+          return API+'/storage/v1/object/public/'+BUCKET+'/'+path;
+        });
+    });
   }
   function wireUpload(boxId,fileId,prevId,txtId){
     $(fileId).addEventListener('change',function(){
