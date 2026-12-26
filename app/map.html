@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>الخريطة | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سند">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=14">
+<style>
+.mapwrap{position:fixed;inset:0;background:#E8EDF5}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;direction:ltr;background:#E8EDF5;cursor:grab}
+#map.grabbing{cursor:grabbing}
+#map .tile{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#map .mk{
+  position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;overflow:hidden;
+  background:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(10,18,40,.35);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;z-index:5;
+}
+#map .mk img{width:100%;height:100%;object-fit:cover}
+#map .mk b{font-family:'Almarai','Tajawal',sans-serif;font-size:18px;color:#14224A;font-weight:800}
+#map .mk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#map .mk.on{border-color:#F2740A;z-index:6;transform:scale(1.12)}
+#map .me{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#1D7DF0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(29,125,240,.22);z-index:4}
+.mtop{position:absolute;top:0;left:0;right:0;z-index:20;padding:14rem 22rem 0;pointer-events:none}
+.mtop .row{display:flex;gap:10rem;align-items:center;pointer-events:auto}
+.mtop .back{width:74rem;height:74rem;border-radius:24rem;background:#fff;box-shadow:0 6rem 18rem rgba(16,27,51,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.mtop .back svg{width:38rem;height:38rem}
+.mtop .ttl{flex:1;background:#fff;border-radius:24rem;padding:16rem 22rem;box-shadow:0 6rem 18rem rgba(16,27,51,.18)}
+.mtop .ttl b{display:block;font-family:'Almarai','Tajawal',sans-serif;font-size:calc(26rem * var(--t));font-weight:800;color:var(--navy)}
+.mtop .ttl span{display:block;font-size:calc(18rem * var(--t));font-weight:600;color:#8A93A3;margin-top:2rem}
+.mchips{display:flex;gap:8rem;overflow-x:auto;margin-top:10rem;padding-bottom:4rem;pointer-events:auto;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:0 0 auto;background:#fff;border-radius:999rem;padding:10rem 20rem;font-family:inherit;font-size:calc(19rem * var(--t));font-weight:800;color:var(--navy);box-shadow:0 4rem 12rem rgba(16,27,51,.12)}
+.mchips button.on{background:var(--navy);color:#fff}
+.mzo{position:absolute;left:16rem;bottom:calc(430rem + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:10rem}
+.mzo button{width:70rem;height:70rem;border-radius:22rem;background:#fff;box-shadow:0 6rem 16rem rgba(16,27,51,.2);font-size:calc(34rem * var(--t));font-weight:900;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.mzo button.loc svg{width:36rem;height:36rem}
+.attrib{position:absolute;right:8rem;bottom:calc(300rem + env(safe-area-inset-bottom));z-index:15;font-size:11px;color:#5A6579;background:rgba(255,255,255,.8);padding:2px 6px;border-radius:6px;direction:ltr}
+#mcard{
+  position:absolute;left:0;right:0;bottom:calc(300rem + env(safe-area-inset-bottom));z-index:25;
+  background:#fff;border-radius:30rem 30rem 0 0;padding:16rem 20rem calc(16rem);
+  box-shadow:0 -10rem 30rem rgba(16,27,51,.18);transform:translateY(130%);transition:transform .26s ease;
+  max-width:var(--maxw);margin:0 auto;
+}
+#mcard.on{transform:none}
+#mcard .hd{display:flex;align-items:center;gap:12rem}
+#mcard .hd img,#mcard .hd .ini{width:90rem;height:90rem;border-radius:22rem;object-fit:cover;background:#F1F4FA;display:flex;align-items:center;justify-content:center;font-family:'Almarai',sans-serif;font-weight:800;color:var(--navy);font-size:calc(34rem * var(--t));flex:0 0 auto}
+#mcard .hd .in{flex:1;min-width:0}
+#mcard .hd b{display:block;font-family:'Almarai','Tajawal',sans-serif;font-size:calc(26rem * var(--t));font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mcard .hd span{display:block;font-size:calc(19rem * var(--t));font-weight:600;color:#7C8798;margin-top:4rem}
+#mcard .acts{display:flex;gap:10rem;margin-top:12rem}
+#mcard .acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:6rem;border-radius:20rem;padding:15rem 8rem;font-size:calc(20rem * var(--t));font-weight:900;color:#fff}
+#mcard .acts a svg{width:26rem;height:26rem}
+#mcard .acts a.go{background:var(--orange)}
+#mcard .acts a.wa{background:#25D366}
+#mcard .acts a.call{background:var(--navy)}
+#mcard .x{position:absolute;top:10rem;left:10rem;width:44rem;height:44rem;border-radius:50%;background:#F1F4FA;color:#8A93A3;font-weight:900;font-size:calc(24rem * var(--t))}
+</style>
+</head><body>
+<div class="app">
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="mtop">
+      <div class="row">
+        <a class="back" href="./" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="#14224A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <div class="ttl"><b>خريطة سند</b><span id="cnt">بنحمّل المحلات…</span></div>
+      </div>
+      <div class="mchips" id="chips"></div>
+    </div>
+    <div class="mzo">
+      <button id="zin" type="button" aria-label="تكبير">+</button>
+      <button id="zout" type="button" aria-label="تصغير">−</button>
+      <button class="loc" id="loc" type="button" aria-label="موقعي"><svg viewBox="0 0 24 24" fill="none" stroke="#14224A" stroke-width="1.9"><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="attrib">© OpenStreetMap</div>
+    <div id="mcard"></div>
+  </div>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=3"></script>
+<script src="map.js?v=1"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
+<script src="install.js?v=1" defer></script>
+</body></html>

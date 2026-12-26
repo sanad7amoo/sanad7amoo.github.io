@@ -55,7 +55,7 @@ const IC = {
 /* البار السفلي — نفس DalilNavBar */
 const NAV = [
   { k: 'guide', label: 'دليلك', img: 'guide.png', href: '/app/explore.html' },
-  { k: 'ride', label: 'توصيلة', img: 'delivery.png', href: '/app/ride.html' },
+  { k: 'map', label: 'الخريطة', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#69738C" stroke-width="1.7" stroke-linejoin="round"><path d="M3.4 6.2l5.6-2.4 6 2.4 5.6-2.4v13.8l-5.6 2.4-6-2.4-5.6 2.4z"/><path d="M9 3.8v13.8M15 6.2v13.8"/></svg>', href: '/app/map.html' },
   { k: 'home', label: 'الرئيسية', home: true, href: '/app/' },
   { k: 'orders', label: 'طلبات', img: 'orders.png', href: '/app/orders.html' },
   { k: 'account', label: 'حسابي', img: 'account.png', href: '/app/account.html' }
@@ -68,7 +68,7 @@ function navBar(active) {
     const lab = `style="${on ? 'color:#E07A00' : (t.home ? 'color:#14284F' : '')}"`;
     return t.home
       ? `<a class="tab home" href="${t.href}"><span class="ic"></span><b ${lab}>${t.label}</b></a>`
-      : `<a class="tab" href="${t.href}"><span class="ic"><img src="${IMG}${t.img}" alt=""></span><b ${lab}>${t.label}</b></a>`;
+      : `<a class="tab" href="${t.href}"><span class="ic">${t.svg || ''}${t.img ? `<img src="${IMG}${t.img}" alt="" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()">` : ''}</span><b ${lab}>${t.label}</b></a>`;
   }).join('') + `<a class="falcon" href="/app/"><img src="/app/assets/falcon.png" alt="سند"></a>`;
 }
 

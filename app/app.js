@@ -36,6 +36,7 @@ const IC = {
   tabHome: (on) => `<svg viewBox="0 0 24 24" fill="${on?'#F2740A':'none'}" stroke="${on?'#F2740A':'#9AA5B5'}" stroke-width="1.7" stroke-linejoin="round"><path d="M3.2 10.4L12 3.4l8.8 7v9.2a1.6 1.6 0 0 1-1.6 1.6H4.8a1.6 1.6 0 0 1-1.6-1.6z"/></svg>`,
   tabGuide: `<svg viewBox="0 0 24 24" fill="none" stroke="#9AA5B5" stroke-width="1.7" stroke-linejoin="round"><rect x="3.2" y="3.2" width="7.4" height="7.4" rx="1.8"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="1.8"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="1.8"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="1.8"/></svg>`,
   tabRide: `<svg viewBox="0 0 24 24" fill="none" stroke="#9AA5B5" stroke-width="1.7" stroke-linejoin="round"><path d="M4 16.5V11l2.2-4.3A1.7 1.7 0 0 1 7.7 5.8h8.6a1.7 1.7 0 0 1 1.5 .9L20 11v5.5"/><path d="M3.4 16.5h17.2"/><circle cx="7.4" cy="17.4" r="1.9"/><circle cx="16.6" cy="17.4" r="1.9"/></svg>`,
+  tabMap: `<svg viewBox="0 0 24 24" fill="none" stroke="#9AA5B5" stroke-width="1.7" stroke-linejoin="round"><path d="M3.4 6.2l5.6-2.4 6 2.4 5.6-2.4v13.8l-5.6 2.4-6-2.4-5.6 2.4z"/><path d="M9 3.8v13.8M15 6.2v13.8"/></svg>`,
   tabOrders: `<svg viewBox="0 0 24 24" fill="none" stroke="#9AA5B5" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.4h12v17.2l-3-1.9-3 1.9-3-1.9-3 1.9z"/><path d="M9.2 8.4h5.6M9.2 12.2h5.6" stroke-linecap="round"/></svg>`,
   tabAccount: `<svg viewBox="0 0 24 24" fill="none" stroke="#9AA5B5" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20.2c.7-3.7 3.7-5.9 7.4-5.9s6.7 2.2 7.4 5.9" stroke-linecap="round"/></svg>`
 };
@@ -539,15 +540,15 @@ function startAds() {
   const NAVBASE = SB + '/storage/v1/object/public/business-images/';
   const NAV = [
     { label: 'دليلك', svg: IC.tabGuide, img: 'guide.png', href: 'explore.html' },
-    { label: 'توصيلة', svg: IC.tabRide, img: 'delivery.png', href: 'ride.html' },
+    { label: 'الخريطة', svg: IC.tabMap, href: 'map.html' },
     { label: 'الرئيسية', home: true, href: './' },
     { label: 'طلبات', svg: IC.tabOrders, img: 'orders.png', href: 'orders.html' },
     { label: 'حسابي', svg: IC.tabAccount, img: 'account.png', href: 'account.html' }
   ];
   bar.innerHTML = NAV.map(t => t.home
     ? `<a class="tab home" href="${t.href}"><span class="ic"></span><b>${t.label}</b></a>`
-    : `<a class="tab" href="${t.href}"><span class="ic">${t.svg}<img src="${NAVBASE}${t.img}" alt=""
-         onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span><b>${t.label}</b></a>`
+    : `<a class="tab" href="${t.href}"><span class="ic">${t.svg}${t.img ? `<img src="${NAVBASE}${t.img}" alt=""
+         onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">` : ''}</span><b>${t.label}</b></a>`
   ).join('') + '<a class="falcon" href="./"><img src="assets/falcon.png" alt="سند"></a>';
 
   let city = { id: +(localStorage.getItem('sanad_city_id') || 1), name: localStorage.getItem('sanad_city') || 'سمسطا', governorate: 'بني سويف' };
