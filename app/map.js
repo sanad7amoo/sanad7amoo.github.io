@@ -42,9 +42,8 @@ function draw() {
     const sx = Math.round(p.x - left), sy = Math.round(p.y - top);
     if (sx < -60 || sy < -60 || sx > w + 60 || sy > h + 60) return;
     const img = b.logo_url || b.image_url || '';
-    const ini = (b.name || 'س').trim().charAt(0);
-    html += `<button class="mk ${SEL && SEL.id === b.id ? 'on' : ''}" data-id="${esc(b.id)}" style="left:${sx}px;top:${sy}px">
-      <b>${esc(ini)}</b>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}</button>`;
+    html += `<button class="mk ${SEL && SEL.id === b.id ? 'on' : ''} ${img ? '' : 'plain'}" data-id="${esc(b.id)}" style="left:${sx}px;top:${sy}px">
+      <span class="mkf"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10l1.6-4h12.8L20 10"/><path d="M5 10v8h14v-8"/><path d="M9.6 18v-4.4h4.8V18"/></svg></span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}</button>`;
   });
   if (ME) {
     const p = project(ME.lat, ME.lon, Z);
@@ -120,6 +119,22 @@ document.getElementById('loc').addEventListener('click', () => {
   }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
 });
 
+/* تظبيط الخريطة على المحلات (زي ما التطبيق بيفتح على سمسطا) */
+function fitBounds(list) {
+  if (!list || !list.length) return;
+  const lats = list.map(b => +b.lat), lons = list.map(b => +b.lon);
+  const minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+  const minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
+  const w = Math.max(240, mapEl.clientWidth), h = Math.max(320, mapEl.clientHeight - 180);
+  let z = 12;
+  for (let zz = 17; zz >= 10; zz--) {
+    const a = project(minLat, minLon, zz), b = project(maxLat, maxLon, zz);
+    if (Math.abs(b.x - a.x) <= w - 90 && Math.abs(b.y - a.y) <= h - 90) { z = zz; break; }
+  }
+  CEN = { lat: (minLat + maxLat) / 2, lon: (minLon + maxLon) / 2 };
+  Z = Math.min(z, 16);
+}
+
 /* بيانات */
 (async function boot() {
   navBar('map');
@@ -142,11 +157,7 @@ document.getElementById('loc').addEventListener('click', () => {
       const card = document.getElementById('mcard'); card.classList.remove('on'); SEL = null;
       draw();
     });
-    if (BIZ.length) {
-      const lat = BIZ.reduce((s, b) => s + (+b.lat), 0) / BIZ.length;
-      const lon = BIZ.reduce((s, b) => s + (+b.lon), 0) / BIZ.length;
-      CEN = { lat, lon };
-    }
+    fitBounds(BIZ);
     draw();
   } catch (e) {
     document.getElementById('cnt').textContent = 'مش قادرين نجيب المحلات دلوقتي';
