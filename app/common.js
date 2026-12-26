@@ -71,3 +71,19 @@ function navBar(active) {
       : `<a class="tab" href="${t.href}"><span class="ic"><img src="${IMG}${t.img}" alt=""></span><b ${lab}>${t.label}</b></a>`;
   }).join('') + `<a class="falcon" href="./"><img src="assets/falcon.png" alt="سند"></a>`;
 }
+
+
+/* انتقال بين الصفحات: fade بس (زي DalilUi) */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (!h || h.charAt(0) === '#' || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (/^(https?:|tel:|mailto:|javascript:)/i.test(h)) return;
+    e.preventDefault();
+    document.body.classList.add('fade-out');
+    setTimeout(function () { location.href = h; }, 170);
+  });
+  window.addEventListener('pageshow', function () { document.body.classList.remove('fade-out'); });
+})();

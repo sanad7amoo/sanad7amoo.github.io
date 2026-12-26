@@ -54,14 +54,14 @@ function sectionTitle(s, small, noMore) {
 }
 
 /* ---------------- الهيدر ---------------- */
-function buildHeader(city) {
+function buildHeader(city, cities) {
   const name = (localStorage.getItem('sanad_name') || 'محمد').trim();
   const hdr = document.getElementById('hdr');
   hdr.innerHTML = `
     <div class="navy">
       <div class="rings"><i style="width:36vw;height:36vw"></i><i style="width:47vw;height:47vw"></i><i style="width:58vw;height:58vw"></i></div>
       <div class="toprow">
-        <button class="chip">
+        <button class="chip" id="cityChip" type="button">
           <span class="pin">${IC.pin}</span>
           <span class="city">${esc(city.name)}</span>
           ${city.governorate ? `<span class="gov">&nbsp;· ${esc(city.governorate)}</span>` : ''}
@@ -82,6 +82,10 @@ function buildHeader(city) {
         <span class="filters">${IC.sliders}</span>
       </a>
     </div>`;
+  const chipEl = document.getElementById('cityChip');
+  if (chipEl && cities && cities.length > 1) {
+    chipEl.addEventListener('click', () => openCitySheet(cities, city));
+  }
   const syncPad = () => {
     const sc = document.getElementById('scroll');
     if (sc) sc.style.paddingTop = hdr.offsetHeight + 'px';
@@ -90,6 +94,39 @@ function buildHeader(city) {
   if (window.ResizeObserver) new ResizeObserver(syncPad).observe(hdr);
   window.addEventListener('load', syncPad);
   setTimeout(syncPad, 400); setTimeout(syncPad, 1200);
+}
+
+/* ---------------- اختيار المدينة (زي CityScreen) ---------------- */
+function openCitySheet(cities, current) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sheetwrap';
+  wrap.innerHTML = `<div class="sheet">
+    <h3>اختار مدينتك</h3>
+    <p>سند بيشتغل في سمسطا دلوقتي، وباقي المدن بتفتح واحدة ورا التانية.</p>
+    ${cities.map(c => {
+      const on = String(c.id) === String(current.id);
+      const open = c.is_open !== false && c.status !== 'closed';
+      return `<button class="cityrow ${on ? 'on' : ''}" data-city="${esc(c.id)}" data-name="${esc(c.name)}" ${open ? '' : 'disabled'}>
+        <b>${esc(c.name)}</b>
+        <span>${open ? (c.governorate || '') : 'قريبًا'}</span>
+        ${on ? '<i class="ck">✓</i>' : ''}
+      </button>`;
+    }).join('')}
+    <button class="sheetclose">قفل</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add('on'));
+  const close = () => { wrap.classList.remove('on'); setTimeout(() => wrap.remove(), 240); };
+  wrap.addEventListener('click', e => {
+    if (e.target === wrap) return close();
+    if (e.target.closest('.sheetclose')) return close();
+    const b = e.target.closest('[data-city]');
+    if (!b || b.disabled) return;
+    localStorage.setItem('sanad_city', b.dataset.name);
+    localStorage.setItem('sanad_city_id', b.dataset.city);
+    close();
+    setTimeout(() => location.reload(), 180);
+  });
 }
 
 /* ---------------- كارتا المشوار واسأل سند ---------------- */
@@ -513,15 +550,16 @@ function startAds() {
          onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span><b>${t.label}</b></a>`
   ).join('') + '<a class="falcon" href="./"><img src="assets/falcon.png" alt="سند"></a>';
 
-  let city = { id: 1, name: 'سمسطا', governorate: 'بني سويف' };
+  let city = { id: +(localStorage.getItem('sanad_city_id') || 1), name: localStorage.getItem('sanad_city') || 'سمسطا', governorate: 'بني سويف' };
+  let cities = [];
   try {
-    const cities = await rpc('api_cities', {});
+    cities = await rpc('api_cities', {});
     const q = new URLSearchParams(location.search).get('city');
     const pick = (q && cities.find(c => String(c.id) === q)) ||
       cities.find(c => c.is_default) || cities[0];
     if (pick) city = pick;
   } catch (e) { console.warn('cities failed', e); }
-  buildHeader(city);
+  buildHeader(city, cities);
 
   try {
     const arr = await rpc('api_home_sections', { p_city_id: city.id });
@@ -541,4 +579,20 @@ function startAds() {
     document.getElementById('content').innerHTML =
       '<div style="padding:60rem 0;text-align:center;font-size:calc(24rem * var(--t));font-weight:500;color:#7C8798">مش قادرين نجيب الصفحة دلوقتي، جرّب تاني</div>';
   }
+})();
+
+
+/* ---------------- انتقال بين الصفحات: fade بس (زي DalilUi) ---------------- */
+(function () {
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href') || '';
+    if (!h || h.charAt(0) === '#' || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (/^(https?:|tel:|mailto:|javascript:|wa\.me)/i.test(h)) return;
+    e.preventDefault();
+    document.body.classList.add('fade-out');
+    setTimeout(function () { location.href = h; }, 170);
+  });
+  window.addEventListener('pageshow', function () { document.body.classList.remove('fade-out'); });
 })();

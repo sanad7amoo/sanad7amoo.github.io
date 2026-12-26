@@ -368,3 +368,24 @@ a.falcon{display:block}
   flex:0 0 auto;width:52rem;height:52rem;border-radius:50%;background:#F1F4FA;color:#8A93A3;
   font-size:calc(30rem * var(--t));font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;
 }
+
+
+/* انتقال fade بين الصفحات */
+.app{animation:sanadFadeIn .22s ease backwards;transition:opacity .17s ease}
+@keyframes sanadFadeIn{from{opacity:0}to{opacity:1}}
+body.fade-out .app{opacity:0}
+
+/* شيت اختيار المدينة */
+.sheetwrap{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,40,.45);opacity:0;transition:opacity .2s ease}
+.sheetwrap.on{opacity:1}
+.sheet{width:100%;max-width:var(--maxw);background:#fff;border-radius:34rem 34rem 0 0;padding:24rem 24rem calc(22rem + env(safe-area-inset-bottom));max-height:76vh;overflow:auto;transform:translateY(28rem);transition:transform .24s ease}
+.sheetwrap.on .sheet{transform:none}
+.sheet h3{font-family:'Almarai','Tajawal',sans-serif;font-size:calc(30rem * var(--t));font-weight:800;color:var(--navy)}
+.sheet p{font-size:calc(19rem * var(--t));font-weight:500;color:#7C8798;margin:8rem 0 16rem;line-height:1.5}
+.cityrow{display:flex;align-items:center;gap:12rem;width:100%;padding:16rem 16rem;border-radius:20rem;border:1.5px solid #EDF0F6;margin-bottom:10rem;background:#fff;text-align:right}
+.cityrow[disabled]{opacity:.55}
+.cityrow.on{border-color:var(--orange);background:#FFF7F0}
+.cityrow b{font-size:calc(23rem * var(--t));font-weight:800;color:var(--navy)}
+.cityrow span{flex:1;font-size:calc(18rem * var(--t));font-weight:600;color:#8A93A3}
+.cityrow .ck{width:36rem;height:36rem;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(20rem * var(--t));font-weight:900;font-style:normal}
+.sheetclose{width:100%;margin-top:8rem;background:#F1F4FA;color:var(--navy);border-radius:22rem;padding:18rem;font-size:calc(22rem * var(--t));font-weight:900;font-family:inherit}
