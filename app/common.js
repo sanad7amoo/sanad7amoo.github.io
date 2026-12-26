@@ -73,6 +73,15 @@ function navBar(active) {
 }
 
 
+/* أي صورة مش بتحمّل → بديل بهوية سند بدل مربع فاضي */
+document.addEventListener('error', function (e) {
+  var t = e.target;
+  if (!t || t.tagName !== 'IMG' || t.dataset.ph) return;
+  t.dataset.ph = '1';
+  t.classList.add('img-ph');
+  t.src = '/logo-128.png';
+}, true);
+
 /* انتقال بين الصفحات: fade بس (زي DalilUi) */
 (function () {
   document.addEventListener('click', function (e) {

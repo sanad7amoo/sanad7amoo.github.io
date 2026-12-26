@@ -350,11 +350,9 @@ a.falcon{display:block}
 
 /* تنبيه «ضيفه على الشاشة الرئيسية» — آيفون سفاري */
 #a2hs{
-  position:fixed;left:0;right:0;bottom:calc(220rem + env(safe-area-inset-bottom));z-index:70;
-  display:flex;justify-content:center;padding:0 22rem;pointer-events:none;
-  opacity:0;transform:translateY(26rem);transition:opacity .32s ease,transform .32s ease;
+  margin:18rem 30rem 0;opacity:0;transform:translateY(14rem);transition:opacity .3s ease,transform .3s ease;
 }
-#a2hs.on{opacity:1;transform:none;pointer-events:auto}
+#a2hs.on{opacity:1;transform:none}
 #a2hs .a2hs-in{
   display:flex;align-items:center;gap:14rem;width:100%;max-width:var(--maxw);
   background:#fff;border:1.5px solid #E6EAF2;border-radius:26rem;padding:16rem 18rem;
@@ -389,3 +387,7 @@ body.fade-out .app{opacity:0}
 .cityrow span{flex:1;font-size:calc(18rem * var(--t));font-weight:600;color:#8A93A3}
 .cityrow .ck{width:36rem;height:36rem;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(20rem * var(--t));font-weight:900;font-style:normal}
 .sheetclose{width:100%;margin-top:8rem;background:#F1F4FA;color:var(--navy);border-radius:22rem;padding:18rem;font-size:calc(22rem * var(--t));font-weight:900;font-family:inherit}
+
+
+/* بديل الصور الناقصة — هوية سند */
+img.img-ph{object-fit:contain!important;padding:16%!important;background:#F1F4FA!important}

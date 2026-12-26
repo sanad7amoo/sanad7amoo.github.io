@@ -24,7 +24,7 @@
   background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;
   border:5rem solid rgba(255,255,255,.55);box-shadow:0 10rem 26rem rgba(6,12,30,.35);
 }
-.shead .logo img{width:100%;height:100%;object-fit:cover}
+.shead .logo img{width:100%;height:100%;object-fit:contain;padding:12rem;background:#fff}
 .shead .logo b{font-family:'Almarai','Tajawal',sans-serif;font-size:calc(64rem * var(--t));font-weight:800;color:var(--navy)}
 .shead h1{
   position:relative;z-index:2;margin-top:14rem;font-family:'Almarai','Tajawal',sans-serif;

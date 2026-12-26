@@ -1,4 +1,4 @@
-/* سند — تنبيه «ضيفه على الشاشة الرئيسية» — سفاري في الآيفون بس */
+/* سند — تنبيه «ضيفه على الشاشة الرئيسية» — سفاري في الآيفون بس، وفي مسار الصفحة نفسه (مش فوق المحتوى) */
 (function () {
   var K = 'sanad_a2hs_hidden';
   var ua = navigator.userAgent || '';
@@ -11,14 +11,9 @@
   if (!isIOS || !isSafari || standalone) return;
   try { if (localStorage.getItem(K) === '1') return; } catch (e) {}
 
-  function hide(el) {
-    el.classList.remove('on');
-    try { localStorage.setItem(K, '1'); } catch (e) {}
-    setTimeout(function () { el.remove(); }, 340);
-  }
-
   function build() {
     if (document.getElementById('a2hs')) return;
+    var host = document.querySelector('main.scroll') || document.querySelector('.scroll') || document.body;
     var el = document.createElement('div');
     el.id = 'a2hs';
     el.innerHTML = '<div class="a2hs-in">' +
@@ -26,10 +21,13 @@
       '<div class="a2hs-tx"><b>خلي سند على شاشتك</b>' +
       '<span>دوس على زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية» — يفتح زي أي تطبيق.</span></div>' +
       '<button class="a2hs-x" type="button" aria-label="قفل">&times;</button></div>';
-    document.body.appendChild(el);
+    host.appendChild(el);
     requestAnimationFrame(function () { el.classList.add('on'); });
-    el.querySelector('.a2hs-x').addEventListener('click', function () { hide(el); });
-    setTimeout(function () { if (el.parentNode) hide(el); }, 14000);
+    el.querySelector('.a2hs-x').addEventListener('click', function () {
+      el.classList.remove('on');
+      try { localStorage.setItem(K, '1'); } catch (e) {}
+      setTimeout(function () { el.remove(); }, 260);
+    });
   }
 
   if (document.readyState === 'complete') setTimeout(build, 2200);
