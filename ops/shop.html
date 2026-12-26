@@ -1565,14 +1565,39 @@
   if($('pmSizeNew')) $('pmSizeNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('size'); } });
   if($('pmUnitNew')) $('pmUnitNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('unit'); } });
   if($('pmBrandNew')) $('pmBrandNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addChip('brand'); } });
+  /* تصغير الصور قبل الرفع: أقصى بعد 900px وWebP — الصورة الموبايل 3-4 ميجا بتطلع 40-90 كيلو */
+  function shrinkImage(file,cb){
+    var MAX=900, Q=0.82;
+    var img=new Image();
+    var u=URL.createObjectURL(file);
+    img.onload=function(){
+      var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      if(!w||!h){ URL.revokeObjectURL(u); cb(null,'الصورة مش مقروءة'); return; }
+      var s=Math.min(1,MAX/Math.max(w,h));
+      var cw=Math.max(1,Math.round(w*s)), ch=Math.max(1,Math.round(h*s));
+      var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+      var ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);
+      ctx.drawImage(img,0,0,cw,ch);
+      URL.revokeObjectURL(u);
+      if(!cv.toBlob){ cb(null,'المتصفح مش بيدعم ضغط الصور'); return; }
+      cv.toBlob(function(b){ if(!b){ cb(null,'فشل ضغط الصورة'); return; } cb(b,null); },'image/webp',Q);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(u); cb(null,'الصورة مش مقروءة'); };
+    img.src=u;
+  }
   function uploadImage(file,cb){
-    var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-    var path='shop/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-    var url=API+'/storage/v1/object/products/'+path;
-    fetch(url,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg','x-upsert':'true'},body:file})
-      .then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
-        cb(API+'/storage/v1/object/public/products/'+path); })
-      .catch(function(e){ cb(null,(e&&e.message)||'فشل الرفع'); });
+    if(!file){ cb(null,'مفيش صورة'); return; }
+    if(file.size>10*1024*1024){ cb(null,'الصورة كبيرة جدًا (أكثر من ١٠ ميجا). صغّرها أو صوّر بجودة أقل وجرب تاني.'); return; }
+    shrinkImage(file,function(blob,err){
+      if(!blob){ cb(null,err||'فشل تجهيز الصورة'); return; }
+      var path='shop/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.webp';
+      var url=API+'/storage/v1/object/products/'+path;
+      fetch(url,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'image/webp','x-upsert':'true','cache-control':'max-age=31536000'},body:blob})
+        .then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
+          cb(API+'/storage/v1/object/public/products/'+path); })
+        .catch(function(e){ cb(null,(e&&e.message)||'فشل الرفع'); });
+    });
   }
   if($('pmFile')) $('pmFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; if(!f) return;
