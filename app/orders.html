@@ -4,10 +4,9 @@
 <meta name="theme-color" content="#14224A">
 <title>طلباتي | سند</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=14">
 <style>
 .ohead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:26rem 44rem 30rem;border-radius:0 0 56rem 56rem}
 .ohead .t{font-size:calc(40rem * var(--t));font-weight:900}
@@ -25,8 +24,15 @@
 .gate b{display:block;font-size:calc(26rem * var(--t));font-weight:900;color:var(--navy)}
 .gate p{font-size:calc(21rem * var(--t));font-weight:500;color:var(--text2);margin-top:10rem;line-height:1.6}
 .gate a{display:inline-block;margin-top:18rem;background:var(--orange);color:#fff;border-radius:999rem;padding:14rem 30rem;font-size:calc(22rem * var(--t));font-weight:900}
+.gate a.ghost{background:#F1F4FA;color:var(--navy);margin-right:10rem}
+.list+.lg{display:block;margin:20rem 44rem 0;text-align:center;font-size:calc(20rem * var(--t));font-weight:700;color:var(--orange)}
 @media (min-width:601px){ .list{grid-template-columns:repeat(2,1fr)} }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سند">
 </head><body>
 <div class="app">
   <main class="scroll" style="padding-bottom:calc(360rem + env(safe-area-inset-bottom))">
@@ -37,4 +43,6 @@
 </div>
 <script src="common.js?v=3"></script>
 <script src="orders.js?v=3"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
+<script src="install.js?v=1" defer></script>
 </body></html>

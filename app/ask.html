@@ -4,10 +4,9 @@
 <meta name="theme-color" content="#14224A">
 <title>اسأل سند | سند</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=14">
 <style>
 .chat{display:flex;flex-direction:column;gap:14rem;padding:24rem 44rem 0}
 .bub{max-width:82%;border-radius:26rem;padding:14rem 18rem;font-size:calc(22rem * var(--t));font-weight:600;line-height:1.6}
@@ -30,6 +29,11 @@
 .inputbar svg{width:48rem;height:48rem}
 @media (min-width:601px){ .chat{max-width:760px;margin:0 auto;width:100%} .inputbar{max-width:760px} }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سند">
 </head><body>
 <div class="app">
   <main class="scroll" style="padding:0 0 calc(360rem + env(safe-area-inset-bottom))">
@@ -46,4 +50,6 @@
 </div>
 <script src="common.js?v=3"></script>
 <script src="ask.js?v=2"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
+<script src="install.js?v=1" defer></script>
 </body></html>

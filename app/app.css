@@ -319,3 +319,52 @@ a{color:inherit;text-decoration:none}
   .stitle h2{font-size:calc(32rem * var(--t))}
 }
 a.search{text-decoration:none;color:inherit;cursor:pointer}
+
+/* ============================================================
+   إضافات 26 ديسمبر: خط العناوين، روابط البار، قائمة المناطق،
+   تنبيه الإضافة للشاشة الرئيسية
+   ============================================================ */
+
+/* العناوين بخط Almarai (المتن Tajawal) */
+.stitle h2,.mtitle b,.tsec b,.shop .info b,.sec h2,
+.cover .info h1,.ctop .cn,.greet h1{
+  font-family:'Almarai','Tajawal',system-ui,sans-serif;
+  font-weight:800;
+}
+
+/* البار السفلي والكروت بقت روابط */
+.pair>div,.pair>a{flex:1;min-width:0}
+a.shop,a.emerg,a.ask{color:inherit;text-decoration:none}
+a.shop,a.emerg{-webkit-tap-highlight-color:transparent}
+a.tab{color:inherit;text-decoration:none}
+a.falcon{display:block}
+
+/* قائمة مناطق التوصيل */
+.sel{
+  width:100%;border:1.5px solid #E3E8F1;border-radius:20rem;padding:16rem 44rem 16rem 18rem;
+  font-family:inherit;font-size:calc(22rem * var(--t));font-weight:700;color:var(--text);
+  background:#FAFBFD url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8798' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat left 16rem center/26rem 26rem;
+  -webkit-appearance:none;appearance:none;outline:0;
+}
+.sel:focus{border-color:var(--orange);background-color:#fff}
+
+/* تنبيه «ضيفه على الشاشة الرئيسية» — آيفون سفاري */
+#a2hs{
+  position:fixed;left:0;right:0;bottom:calc(220rem + env(safe-area-inset-bottom));z-index:70;
+  display:flex;justify-content:center;padding:0 22rem;pointer-events:none;
+  opacity:0;transform:translateY(26rem);transition:opacity .32s ease,transform .32s ease;
+}
+#a2hs.on{opacity:1;transform:none;pointer-events:auto}
+#a2hs .a2hs-in{
+  display:flex;align-items:center;gap:14rem;width:100%;max-width:var(--maxw);
+  background:#fff;border:1.5px solid #E6EAF2;border-radius:26rem;padding:16rem 18rem;
+  box-shadow:0 14rem 36rem rgba(16,27,51,.22);
+}
+#a2hs img{width:74rem;height:74rem;border-radius:20rem;flex:0 0 auto}
+#a2hs .a2hs-tx{flex:1;min-width:0}
+#a2hs b{display:block;font-family:'Almarai','Tajawal',sans-serif;font-size:calc(24rem * var(--t));font-weight:800;color:var(--navy)}
+#a2hs span{display:block;font-size:calc(18rem * var(--t));font-weight:500;color:#6E7A8D;margin-top:6rem;line-height:1.5}
+#a2hs .a2hs-x{
+  flex:0 0 auto;width:52rem;height:52rem;border-radius:50%;background:#F1F4FA;color:#8A93A3;
+  font-size:calc(30rem * var(--t));font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;
+}

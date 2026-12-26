@@ -56,13 +56,34 @@ function render() {
       <label>الاسم</label><input id="nm" value="${esc(localStorage.getItem('sanad_name') || '')}" placeholder="اسمك">
       <label>التليفون</label><input id="ph" inputmode="tel" value="${esc(localStorage.getItem('sanad_phone') || '')}" placeholder="01xxxxxxxxx">
       <label>العنوان بالتفصيل</label><textarea id="ad" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">${esc(localStorage.getItem('sanad_addr') || '')}</textarea>
-      <label>ملاحظات (اختياري)</label><input id="nt" placeholder="مثلاً من غير بصل">
-      ${ZONES.length ? `<label>منطقة التوصيل</label><div class="pays">${ZONES.map(z => `<button class="pay ${String(z.id) === String(ZONE) ? 'on' : ''}" data-zone="${z.id}">${esc(z.name)}${z.fee ? ' • ' + AR(z.fee) + ' ج.م' : ''}</button>`).join('')}</div>` : ''}
+      <label>ملاحظات (اختياري)</label><input id="nt" value="${esc(localStorage.getItem('sanad_notes') || '')}" placeholder="مثلاً من غير بصل">
+      ${ZONES.length ? `<label>منطقة التوصيل</label>
+        <select class="sel" id="zone">
+          <option value="">اختار منطقتك</option>
+          ${ZONES.map(z => `<option value="${esc(z.id)}" ${String(z.id) === String(ZONE) ? 'selected' : ''}>${esc(z.name)}${z.fee ? ' • ' + AR(z.fee) + ' ج.م' : ''}</option>`).join('')}
+        </select>` : ''}
       ${pays.length ? `<label>طريقة الدفع</label><div class="pays">${pays.map(p => `<button class="pay ${p[0] === payKey ? 'on' : ''}" data-pay="${p[0]}">${p[1]}</button>`).join('')}</div>` : ''}
     </div>
     <button class="send" id="send">أكّد الطلب • ${AR(grand())} ج.م</button>
     <div class="err" id="err"></div>`;
 }
+
+/* بنحفظ اللي بيكتبه على طول عشان تغيير المنطقة أو طريقة الدفع ميمسحوش */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'nm') localStorage.setItem('sanad_name', t.value);
+  if (t.id === 'ph') localStorage.setItem('sanad_phone', t.value);
+  if (t.id === 'ad') localStorage.setItem('sanad_addr', t.value);
+  if (t.id === 'nt') localStorage.setItem('sanad_notes', t.value);
+});
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'zone') {
+    ZONE = e.target.value || '';
+    localStorage.setItem('sanad_zone', ZONE);
+    render();
+  }
+});
 
 document.addEventListener('click', e => {
   const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), pay = e.target.closest('[data-pay]');

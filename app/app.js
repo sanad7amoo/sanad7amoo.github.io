@@ -101,7 +101,7 @@ function pairRow(trip, ask) {
   const rings = [190, 260, 330].map((d, i) =>
     `<i style="width:${d}rem;height:${d}rem;left:${-d / 2 + 60}rem;bottom:${-d / 2 + 40}rem"></i>`).join('');
   return el(`<div class="sec first"><div class="pair">
-    <div class="ask"><div class="cardshell">
+    <a class="ask" href="ask.html"><div class="cardshell">
       <span class="badge navy">${esc(askBadge)}</span>
       <div class="card">
         <div class="in">
@@ -111,7 +111,7 @@ function pairRow(trip, ask) {
         </div>
       </div>
       <img class="mascot" src="assets/mascot.png" alt="">
-    </div></div>
+    </div></a>
     <div class="trip"><div class="cardshell">
       <span class="badge orange">${esc(tripBadge)}</span>
       <div class="card">
@@ -306,14 +306,14 @@ function newInCity(s) {
 
 /* ---------------- عندك محل؟ ---------------- */
 function shopSignup(s) {
-  return el(`<div class="sec"><div class="shop">
+  return el(`<div class="sec"><a class="shop" href="/register.html">
     <span class="ic">${IC.shop}</span>
     <div class="info">
       <b>${esc(s.title || 'عندك محل؟')}</b>
       <span>${esc(s.subtitle || 'ضيفه على سند وخلي الناس تلاقيه')}</span>
     </div>
     <span class="btn">ضيف محلك</span>
-  </div></div>`);
+  </a></div>`);
 }
 
 /* ---------------- أرقام الطوارئ ---------------- */
@@ -322,11 +322,11 @@ function emergencyStrip(s) {
   let sub = s.subtitle || '';
   if (!sub && items.length) sub = items.map(o => o.name).filter(Boolean).join(' • ');
   if (!sub) sub = 'إسعاف • مطافي • شرطة';
-  return el(`<div class="sec"><div class="emerg">
+  return el(`<div class="sec"><a class="emerg" href="explore.html">
     <span class="ic">${IC.emerg}</span>
     <div class="info"><b>${esc(s.title || 'أرقام الطوارئ')}</b><span>${esc(sub)}</span></div>
     <span class="btn">كل الأرقام</span>
-  </div></div>`);
+  </a></div>`);
 }
 
 
@@ -501,17 +501,17 @@ function startAds() {
   const bar = document.getElementById('bar');
   const NAVBASE = SB + '/storage/v1/object/public/business-images/';
   const NAV = [
-    { label: 'دليلك', svg: IC.tabGuide, img: 'guide.png' },
-    { label: 'توصيلة', svg: IC.tabRide, img: 'delivery.png' },
-    { label: 'الرئيسية', home: true },
-    { label: 'طلبات', svg: IC.tabOrders, img: 'orders.png' },
-    { label: 'حسابي', svg: IC.tabAccount, img: 'account.png' }
+    { label: 'دليلك', svg: IC.tabGuide, img: 'guide.png', href: 'explore.html' },
+    { label: 'توصيلة', svg: IC.tabRide, img: 'delivery.png', href: 'ride.html' },
+    { label: 'الرئيسية', home: true, href: './' },
+    { label: 'طلبات', svg: IC.tabOrders, img: 'orders.png', href: 'orders.html' },
+    { label: 'حسابي', svg: IC.tabAccount, img: 'account.png', href: 'account.html' }
   ];
   bar.innerHTML = NAV.map(t => t.home
-    ? `<div class="tab home"><span class="ic"></span><b>${t.label}</b></div>`
-    : `<div class="tab"><span class="ic">${t.svg}<img src="${NAVBASE}${t.img}" alt=""
-         onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span><b>${t.label}</b></div>`
-  ).join('') + '<div class="falcon"><img src="assets/falcon.png" alt="سند"></div>';
+    ? `<a class="tab home" href="${t.href}"><span class="ic"></span><b>${t.label}</b></a>`
+    : `<a class="tab" href="${t.href}"><span class="ic">${t.svg}<img src="${NAVBASE}${t.img}" alt=""
+         onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span><b>${t.label}</b></a>`
+  ).join('') + '<a class="falcon" href="./"><img src="assets/falcon.png" alt="سند"></a>';
 
   let city = { id: 1, name: 'سمسطا', governorate: 'بني سويف' };
   try {

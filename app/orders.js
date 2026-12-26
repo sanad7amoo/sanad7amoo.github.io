@@ -46,27 +46,24 @@ function orderCard(o) {
   navBar('orders');
   const s = getSession();
   const body = document.getElementById('body');
-  if (!s || !s.access_token) {
-    document.getElementById('os').textContent = 'محتاج تسجيل دخول';
-    body.innerHTML = `<div class="gate"><b>سجّل دخولك الأول</b>
-      <p>طلباتك مرتبطة بحسابك — ادخل وشوف كل طلباتك وحالتها.</p>
-      <a href="account.html">تسجيل الدخول</a></div>`;
-    return;
-  }
+  const logged = !!(s && s.access_token);
   document.getElementById('os').textContent = 'بنحمّل طلباتك…';
   try {
     const r = await fetch(SB + '/rest/v1/rpc/api_my_orders', {
       method: 'POST',
-      headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (logged ? s.access_token : KEY), 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_device: deviceId() })
     });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     const list = (j && j.orders) || [];
     document.getElementById('os').textContent = list.length ? `${AR(list.length)} طلب` : 'مفيش طلبات لسه';
+    const loginNote = logged ? '' : `<a class="lg" href="account.html">سجّل دخولك عشان طلباتك تفضل معاك على أي جهاز</a>`;
     body.innerHTML = list.length
-      ? `<div class="list">${list.map(orderCard).join('')}</div>`
-      : `<div class="gate"><b>لسه معملتش طلب</b><p>اطلب من أي محل في سند، وطلبك هيتابع من هنا</p><a href="explore.html">اتفرج على المحلات</a></div>`;
+      ? `<div class="list">${list.map(orderCard).join('')}</div>${loginNote}`
+      : (logged
+          ? `<div class="gate"><b>لسه معملتش طلب</b><p>اطلب من أي محل في سند، وطلبك هيتابع من هنا</p><a href="explore.html">اتفرج على المحلات</a></div>`
+          : `<div class="gate"><b>مفيش طلبات على الجهاز ده</b><p>اطلب من أي محل في سند، وطلبك هيتابع من هنا. ولو عندك حساب، ادخل تشوف كل طلباتك.</p><a href="explore.html">اتفرج على المحلات</a><a href="account.html" class="ghost">تسجيل الدخول</a></div>`);
   } catch (e) {
     document.getElementById('os').textContent = '';
     body.innerHTML = '<div class="gate"><p>مش قادرين نجيب الطلبات دلوقتي.</p></div>';

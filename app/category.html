@@ -4,10 +4,9 @@
 <meta name="theme-color" content="#14224A">
 <title>التصنيف | سند</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=14">
 <style>
 .chead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:26rem 44rem 30rem;border-radius:0 0 56rem 56rem}
 .ctop{display:flex;align-items:center;gap:14rem}
@@ -36,6 +35,11 @@
 @media (min-width:601px){ .grid{grid-template-columns:repeat(2,1fr)} .bc .ph{height:260rem} }
 @media (min-width:1025px){ .grid{grid-template-columns:repeat(3,1fr)} }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سند">
 </head><body>
 <div class="app">
   <main class="scroll" style="padding-bottom:calc(360rem + env(safe-area-inset-bottom))">
@@ -54,4 +58,6 @@
 </div>
 <script src="common.js?v=3"></script>
 <script src="category.js?v=1"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
+<script src="install.js?v=1" defer></script>
 </body></html>
