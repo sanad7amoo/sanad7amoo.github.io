@@ -1,5 +1,5 @@
 /* سند — service worker: يخزّن قشرة التطبيق عشان يفتح من غير نت بعد أول زيارة */
-var VER = 'sanad-2026-12-26-4';
+var VER = 'sanad-2026-12-26-5';
 
 var SHELL = [
   '/app/', '/app/index.html',
