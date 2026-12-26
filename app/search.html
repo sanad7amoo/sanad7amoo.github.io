@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>البحث | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=14">
+<style>
+.shead{position:sticky;top:0;z-index:30;background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:22rem 26rem 24rem;border-radius:0 0 48rem 48rem}
+.stop{display:flex;align-items:center;gap:12rem;margin-bottom:14rem}
+.stop a.back{width:70rem;height:70rem;border-radius:22rem;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.stop a.back svg{width:38rem;height:38rem}
+.stop b{font-family:'Almarai','Tajawal',sans-serif;font-size:calc(30rem * var(--t));font-weight:800}
+.sbox{display:flex;align-items:center;gap:10rem;background:#fff;border-radius:22rem;padding:14rem 18rem}
+.sbox input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-size:calc(23rem * var(--t));font-weight:700;color:var(--text);min-width:0}
+.sbox input::placeholder{color:#9AA5B5;font-weight:500}
+.sbox svg{width:34rem;height:34rem;flex:0 0 auto}
+.sbox .clr{width:44rem;height:44rem;border-radius:50%;background:#F1F4FA;color:#8A93A3;font-size:calc(24rem * var(--t));font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+main.scroll{padding:20rem 0 calc(300rem + env(safe-area-inset-bottom))}
+.popt{font-family:'Almarai','Tajawal',sans-serif;font-size:calc(26rem * var(--t));font-weight:800;color:var(--navy);margin:6rem 44rem 12rem}
+.pops{display:flex;flex-wrap:wrap;gap:10rem;margin:0 44rem}
+.pops button{background:#fff;border:1.5px solid #E6EAF2;border-radius:999rem;padding:12rem 22rem;font-family:inherit;font-size:calc(20rem * var(--t));font-weight:800;color:var(--navy)}
+.cats{display:flex;gap:10rem;overflow-x:auto;padding:6rem 44rem 4rem;scrollbar-width:none;margin-top:16rem}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:0 0 auto;background:#fff;border:1.5px solid #E6EAF2;border-radius:999rem;padding:12rem 22rem;font-size:calc(20rem * var(--t));font-weight:800;color:var(--navy);white-space:nowrap}
+.cnt{margin:20rem 44rem 0;font-size:calc(20rem * var(--t));font-weight:700;color:#7C8798}
+.grid{display:grid;gap:16rem;margin:14rem 44rem 0}
+.hint{margin:40rem 44rem;text-align:center;font-size:calc(22rem * var(--t));font-weight:600;color:#7C8798}
+.more{margin:22rem 44rem 0;display:block;text-align:center;background:#fff;border:1.5px solid #E6EAF2;border-radius:22rem;padding:18rem;font-size:calc(21rem * var(--t));font-weight:800;color:var(--navy)}
+.bc{background:#fff;border-radius:26rem;overflow:hidden;box-shadow:0 4rem 12rem rgba(16,27,51,.07);display:flex;flex-direction:column}
+.bc .ph{position:relative;height:300rem;background:#EDF1F8}
+.bc .ph img{width:100%;height:100%;object-fit:cover}
+.bc .off{position:absolute;top:14rem;left:14rem;background:var(--orange);color:#fff;border-radius:999rem;padding:6rem 16rem;font-size:calc(17rem * var(--t));font-weight:900}
+.bc .bd{padding:14rem 18rem 18rem}
+.bc .bd b{display:block;font-size:calc(25rem * var(--t));font-weight:900;color:var(--text)}
+.bc .meta{display:flex;align-items:center;gap:6rem;margin-top:8rem;font-size:calc(18rem * var(--t));font-weight:700;color:#7C8798}
+.bc .meta svg{width:22rem;height:22rem}
+.bc .meta i{font-style:normal;color:#C3C9D4}
+</style>
+</head><body>
+<div class="app">
+  <header class="shead">
+    <div class="stop">
+      <a class="back" href="./" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <b>ابحث في سند</b>
+    </div>
+    <div class="sbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2.1" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.1 15.1L19.7 19.7"/></svg>
+      <input id="q" placeholder="دوّر على محل، مطعم، كافيه…" autocomplete="off" enterkeyhint="search">
+      <button class="clr" id="clr" type="button" hidden>×</button>
+    </div>
+  </header>
+  <main class="scroll" id="scroll">
+    <div id="quick"></div>
+    <div id="res"></div>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=3"></script>
+<script src="search.js?v=1"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
+<script src="install.js?v=1" defer></script>
+</body></html>

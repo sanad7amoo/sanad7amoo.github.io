@@ -76,7 +76,7 @@ function buildHeader(city, cities) {
       </div>
     </div>
     <div class="searchwrap">
-      <a class="search" href="explore.html">
+      <a class="search" href="search.html">
         <span class="go">${IC.mag}</span>
         <span class="ph">دور على مطعم، كافيه، سوبر ماركت...</span>
         <span class="filters">${IC.sliders}</span>
