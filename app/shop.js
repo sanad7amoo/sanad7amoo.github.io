@@ -1,7 +1,7 @@
 /* صفحة المحل — نفس بروفايل المحل في التطبيق (DalilShop) — بتشتغل بـ id أو b=slug */
 let ID = (qs('id') || '').trim();
 const SLUG = (qs('b') || qs('slug') || '').trim();
-let BIZ = null, PRODS = [], CART = [], COUPONS = [], CP_GENERAL = false, CART_KEY = '';
+let BIZ = null, PRODS = [], CART = [], COUPONS = [], CP_GENERAL = false, CART_KEY = '', LOADING = true;
 let ZONES = [];
 
 const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
@@ -110,8 +110,8 @@ function render() {
         </button>`;
       }).join('')}</div>
     </div>` : ''}
-    <div class="mtitle"><b>المنيو</b><span>${AR(PRODS.length)} صنف</span></div>
-    <div class="menu">${PRODS.length ? PRODS.map(menuItem).join('') : '<div class="box"><p>المنيو لسه مش مرفوع.</p></div>'}</div>`;
+    <div class="mtitle"><b>المنيو</b><span>${LOADING ? '' : AR(PRODS.length) + ' صنف'}</span></div>
+    <div class="menu">${LOADING ? '<div class="box"><p>بنحمّل المنيو…</p></div>' : (PRODS.length ? PRODS.map(menuItem).join('') : '<div class="box"><p>المنيو لسه مش مرفوع.</p></div>')}</div>`;
 
   const sh = document.getElementById('share');
   if (sh) sh.addEventListener('click', share);
@@ -148,13 +148,21 @@ document.addEventListener('click', e => {
   if (dec) { decItem(dec.dataset.dec); render(); }
 });
 
-async function resolveId() {
-  if (ID) return ID;
-  if (!SLUG) return '';
-  try { const r = await rpc('api_public_business', { p_slug: SLUG }); const b = Array.isArray(r) ? r[0] : r; if (b && b.id) return b.id; } catch (e) {}
-  try { const r = await rest(`/businesses?select=id&slug=eq.${encodeURIComponent(SLUG)}&limit=1`); if (r[0]) return r[0].id; } catch (e) {}
-  try { const r = await rest(`/businesses?select=id&short_code=eq.${encodeURIComponent(String(SLUG).toLowerCase())}&limit=1`); if (r[0]) return r[0].id; } catch (e) {}
-  return '';
+/* بنجيب المحل نفسه في طلب واحد — البيانات الأساسية بترسم على طول والمنيو بعده */
+async function resolveBiz() {
+  if (ID) {
+    const r = await rest(`/businesses?select=*&id=eq.${encodeURIComponent(ID)}&limit=1`);
+    return (r && r[0]) || null;
+  }
+  if (!SLUG) return null;
+  try {
+    const r = await rpc('api_public_business', { p_slug: SLUG });
+    const b = Array.isArray(r) ? r[0] : r;
+    if (b && b.id) return b;
+  } catch (e) {}
+  try { const r = await rest(`/businesses?select=*&slug=eq.${encodeURIComponent(SLUG)}&limit=1`); if (r[0]) return r[0]; } catch (e) {}
+  try { const r = await rest(`/businesses?select=*&short_code=eq.${encodeURIComponent(String(SLUG).toLowerCase())}&limit=1`); if (r[0]) return r[0]; } catch (e) {}
+  return null;
 }
 
 function notFound(msg) {
@@ -166,29 +174,34 @@ function notFound(msg) {
 
 (async function boot() {
   navBar('home');
-  ID = await resolveId();
-  if (!ID) {
+  BIZ = await resolveBiz();
+  if (!BIZ || !BIZ.id) {
     if (/^[a-z0-9]{3,12}$/i.test(SLUG)) { location.replace('/shop.html?c=' + encodeURIComponent(SLUG.toLowerCase())); return; }
     notFound(SLUG ? 'مفيش محل باللينك ده.' : 'اللينك ناقص — افتح صفحة المحل من لينكها الصح.');
     return;
   }
+  ID = BIZ.id;
+  if (!BIZ._cat && BIZ.category) BIZ._cat = BIZ.category;
+  if (!BIZ.rating && BIZ.rating_avg) BIZ.rating = BIZ.rating_avg;
+  if (!BIZ.ratings_count && BIZ.rating_count) BIZ.ratings_count = BIZ.rating_count;
   CART_KEY = 'sanad_cart_' + ID;
   try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); CART = Array.isArray(raw) ? raw : []; } catch (e) { CART = []; }
 
+  document.title = (BIZ.name || 'المحل') + ' | سند';
+  render();   // الهيدر والاسم والمعلومات أول حاجة
+
   try {
-    const [bizArr, prods, rate] = await Promise.all([
-      rest(`/businesses?select=*&id=eq.${encodeURIComponent(ID)}&limit=1`),
+    const [prods, rate] = await Promise.all([
       rest(`/business_products?select=*&business_id=eq.${encodeURIComponent(ID)}&order=sort_order.asc`).catch(() => []),
       rpc('business_rating_summary', { p_business_id: ID }).catch(() => [])
     ]);
-    BIZ = (bizArr && bizArr[0]) || {};
-    if (!BIZ.id) { notFound(); return; }
     if (rate && rate[0]) { BIZ.rating = rate[0].avg_rating || BIZ.rating; BIZ.ratings_count = rate[0].ratings_count || BIZ.ratings_count; }
     PRODS = (prods || []).filter(p => !p.archived_at);
-    if (BIZ.category_id) {
+    LOADING = false;
+    render();   // المنيو بيظهر أول ما يوصل، والكوبونات بعد كده
+    if (BIZ.category_id && !BIZ._cat) {
       try { const c = await rest(`/categories?select=id,name&id=eq.${BIZ.category_id}`); BIZ._cat = (c[0] || {}).name || ''; } catch (e) {}
     }
-    document.title = (BIZ.name || 'المحل') + ' | سند';
     try { const cs = await rpc('api_business_coupons', { p_business_id: ID }); COUPONS = (Array.isArray(cs) ? cs : []).map(c => Object.assign({}, c, { is_admin: false })); } catch (e) { COUPONS = []; }
     if (!COUPONS.length) {
       try {
@@ -197,8 +210,7 @@ function notFound(msg) {
       } catch (e) { COUPONS = []; }
     }
     CP_GENERAL = COUPONS.length > 0 && COUPONS.every(c => c.is_admin);
-    render();
-  } catch (err) {
-    document.getElementById('body').innerHTML = '<div class="box"><p>مش قادرين نحمّل المحل دلوقتي.</p></div>';
-  }
+  } catch (err) {}
+  LOADING = false;
+  render();
 })();

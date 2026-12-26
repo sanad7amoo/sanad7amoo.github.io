@@ -32,6 +32,7 @@ function render() {
   if (BIZ && BIZ.pay_instapay) pays.push(['instapay', 'إنستاباي']);
   if (BIZ && BIZ.pay_wallet) pays.push(['wallet', 'محفظة إلكترونية']);
   const payKey = localStorage.getItem('sanad_pay') || (pays[0] ? pays[0][0] : 'cash');
+  const needZone = ZONES.length > 0 && !ZONE;
   body.innerHTML = `
     <div class="box">
       ${ITEMS.map(i => `<div class="line">
@@ -40,9 +41,11 @@ function render() {
         <div class="qty"><button data-dec="${i.product_id}">−</button><b>${AR(i.qty)}</b><button data-inc="${i.product_id}">+</button></div>
       </div>`).join('')}
       <div class="tot"><b>الإجمالي</b><span>${AR(total())} ج.م</span></div>
-      ${zfee() ? `<div class="tot sub"><b>التوصيل</b><span>${AR(zfee())} ج.م</span></div>` : ''}
+      ${needZone
+        ? `<div class="tot sub"><b>التوصيل</b><span>اختار منطقتك</span></div>`
+        : (ZONES.length ? `<div class="tot sub"><b>التوصيل</b><span>${AR(zfee())} ج.م</span></div>` : '')}
       ${COUPON && DISCOUNT > 0 ? `<div class="tot sub disc"><b>خصم (${esc(COUPON.code)})</b><span>− ${AR(DISCOUNT)} ج.م</span></div>` : ''}
-      <div class="tot grand"><b>المطلوب</b><span>${AR(grand())} ج.م</span></div>
+      ${needZone ? '' : `<div class="tot grand"><b>المطلوب</b><span>${AR(grand())} ج.م</span></div>`}
     </div>
     <div class="box">
       <label>كود الخصم</label>
