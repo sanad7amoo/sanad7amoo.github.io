@@ -3,7 +3,6 @@ Allow: /
 Disallow: /admin/
 Disallow: /ops/
 Disallow: /preview/
-Disallow: /app/
 Disallow: /files/
 Disallow: /dl/
 
@@ -12,7 +11,6 @@ Allow: /
 Disallow: /admin/
 Disallow: /ops/
 Disallow: /preview/
-Disallow: /app/
 Disallow: /files/
 Disallow: /dl/
 
