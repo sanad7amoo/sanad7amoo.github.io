@@ -1,5 +1,5 @@
 /* سند — service worker: يخزّن قشرة التطبيق عشان يفتح من غير نت بعد أول زيارة */
-var VER = 'sanad-2026-12-26-3';
+var VER = 'sanad-2026-12-26-4';
 
 var SHELL = [
   '/app/', '/app/index.html',
@@ -7,7 +7,7 @@ var SHELL = [
   '/app/cart.html', '/app/orders.html', '/app/track.html',
   '/app/account.html', '/app/favs.html', '/app/notifications.html',
   '/app/ask.html', '/app/ride.html',
-  '/app/app.css', '/app/app.js', '/app/common.js', '/app/install.js', '/app/search.js',
+  '/app/app.css', '/app/shop.css', '/app/app.js', '/app/common.js', '/app/install.js', '/app/search.js', '/app/shop.js',
   '/fonts/fonts.css',
   '/fonts/tajawal-400.woff2', '/fonts/tajawal-500.woff2', '/fonts/tajawal-700.woff2',
   '/fonts/tajawal-800-ar.woff2', '/fonts/tajawal-900-ar.woff2',
