@@ -54,11 +54,11 @@ const IC = {
 };
 /* البار السفلي — نفس DalilNavBar */
 const NAV = [
-  { k: 'guide', label: 'دليلك', img: 'guide.png', href: 'explore.html' },
-  { k: 'ride', label: 'توصيلة', img: 'delivery.png', href: 'ride.html' },
-  { k: 'home', label: 'الرئيسية', home: true, href: './' },
-  { k: 'orders', label: 'طلبات', img: 'orders.png', href: 'orders.html' },
-  { k: 'account', label: 'حسابي', img: 'account.png', href: 'account.html' }
+  { k: 'guide', label: 'دليلك', img: 'guide.png', href: '/app/explore.html' },
+  { k: 'ride', label: 'توصيلة', img: 'delivery.png', href: '/app/ride.html' },
+  { k: 'home', label: 'الرئيسية', home: true, href: '/app/' },
+  { k: 'orders', label: 'طلبات', img: 'orders.png', href: '/app/orders.html' },
+  { k: 'account', label: 'حسابي', img: 'account.png', href: '/app/account.html' }
 ];
 function navBar(active) {
   const el = document.getElementById('bar');
@@ -69,7 +69,7 @@ function navBar(active) {
     return t.home
       ? `<a class="tab home" href="${t.href}"><span class="ic"></span><b ${lab}>${t.label}</b></a>`
       : `<a class="tab" href="${t.href}"><span class="ic"><img src="${IMG}${t.img}" alt=""></span><b ${lab}>${t.label}</b></a>`;
-  }).join('') + `<a class="falcon" href="./"><img src="assets/falcon.png" alt="سند"></a>`;
+  }).join('') + `<a class="falcon" href="/app/"><img src="/app/assets/falcon.png" alt="سند"></a>`;
 }
 
 
