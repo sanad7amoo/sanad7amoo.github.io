@@ -1592,6 +1592,7 @@
         '<button class="btn sm soft" data-sed="'+s.id+'">تعديل</button>'+
         '<button class="btn sm soft" data-sprod="'+s.id+'">المنتجات</button>'+
         '<button class="btn sm '+(s.status==='published'?'danger':'soft')+'" data-stog="'+s.id+'">'+(s.status==='published'?'إيقاف':'نشر')+'</button>'+
+        '<button class="btn sm soft" style="color:#B43636" data-adel2="shop" data-aid="'+s.id+'">حذف</button>'+
       '</div></div>';
     }).join('');
     $('vShops').innerHTML=h;
@@ -1825,7 +1826,8 @@
         return '<div class="shop" style="padding:10px"><div class="h"><div class="grow">'+
           '<div class="nm">'+esc(n.title)+'</div><div class="meta">'+esc(n.body)+'</div>'+
           '<div class="meta">'+new Date(n.created_at).toLocaleString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})+'</div>'+
-          '</div><span class="pill '+(n.is_active?'on':'off')+'">'+(n.is_active?'ظاهر':'مخفي')+'</span></div></div>';
+          '</div><span class="pill '+(n.is_active?'on':'off')+'">'+(n.is_active?'ظاهر':'مخفي')+'</span>'+
+          '<button class="btn soft sm" style="margin-inline-start:8px;color:#B43636" data-adel2="notification" data-aid="'+esc(n.id)+'">حذف</button></div></div>';
       }).join('');
     }).catch(function(e){ box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
@@ -2177,7 +2179,7 @@
             '<button class="btn sm danger" style="flex:0 0 auto;min-width:90px" data-oact="reject" data-id="'+o.id+'">رفض</button></div>');
         }).join(''):'<div class="empty">مفيش عروض مستنية</div>')+'</div>'+
         '<div class="card" style="margin-top:12px"><h3>عروض اتقررت</h3>'+
-        (done.length?done.map(function(o){ return offerCard(o); }).join(''):'<div class="empty">مفيش</div>')+'</div>';
+        (done.length?done.map(function(o){ return offerCard(o,'<div class="row" style="margin-top:9px;gap:8px;justify-content:flex-start"><button class="btn sm danger" style="flex:0 0 auto;min-width:90px" data-adel2="offer" data-aid="'+o.id+'">حذف نهائي</button></div>'); }).join(''):'<div class="empty">مفيش</div>')+'</div>';
       box.innerHTML=h;
     }).catch(function(e){
       box.innerHTML='<div class="empty">مش قادر أجيب العروض<br><small>'+esc(e.message)+'</small></div>';
@@ -3314,7 +3316,7 @@
          '<td><span class="num">'+num(o.total)+' ج</span></td>'+
          '<td>'+ordSt(o.status)+'</td>'+
          '<td class="hide-sm">'+esc(fmtDate(o.created_at))+'</td>'+
-         '<td><button class="btn soft sm" data-ovid="'+esc(o.id)+'">تفاصيل</button></td></tr>';
+         '<td><button class="btn soft sm" data-ovid="'+esc(o.id)+'">تفاصيل</button> <button class="btn soft sm" style="color:#B43636" data-adel2="order" data-aid="'+esc(o.id)+'">حذف</button></td></tr>';
     });
     h+='</tbody></table></div>';
 
@@ -3529,7 +3531,7 @@
          '<td class="hide-sm">'+num(c.used_count||0)+(c.usage_limit!=null?' / '+num(c.usage_limit):'')+'</td>'+
          '<td><span class="st '+(on?'done':'rej')+'">'+(on?'شغال':'متوقف')+'</span></td>'+
          '<td class="hide-sm">'+(c.ends_at?esc(fmtDate(c.ends_at)):'—')+'</td>'+
-         '<td><button class="btn soft sm" data-cedit="'+esc(c.id)+'">تعديل</button></td></tr>';
+         '<td><button class="btn soft sm" data-cedit="'+esc(c.id)+'">تعديل</button> <button class="btn soft sm" style="color:#B43636" data-adel2="coupon" data-aid="'+esc(c.id)+'">حذف</button></td></tr>';
     });
     h+='</tbody></table></div>';
     $('vCoupons').innerHTML=h;
@@ -4660,13 +4662,59 @@
     supBadge();
     var v=$('vSupport');
     v.innerHTML='<div class="dhead"><h2>الدعم</h2></div><div class="skel" style="height:180px"></div>';
-    rpc('api_admin_support_tickets',{p_token:state.token,p_status:supState.filter,p_limit:300}).then(function(r){
-      supState.rows=(r&&r.rows)||[];
-      supState.counts=(r&&r.counts)||{all:0,new:0,open:0,closed:0};
+    Promise.all([
+      rpc('api_admin_support_tickets',{p_token:state.token,p_status:supState.filter,p_limit:300}),
+      rpc('api_admin_support_bot_get',{p_token:state.token}).catch(function(){ return null; })
+    ]).then(function(res){
+      var r=res[0]||{};
+      supState.rows=r.rows||[];
+      supState.counts=r.counts||{all:0,new:0,open:0,closed:0};
+      supState.bot=res[1]||{};
       supRender();
     }).catch(function(e){
       v.innerHTML='<div class="empty">مش قادر أجيب التذاكر<br><small>'+esc(e.message)+'</small></div>';
     });
+  }
+
+  function supBotCard(){
+    var b=supState.bot||{};
+    var h='<div class="panel" style="margin-bottom:10px"><div class="ph"><h3>بوت الدعم</h3>'+
+      '<span class="st '+(b.is_set?'done':'rej')+'">'+(b.is_set?'متظبط':'على بوت الموقع')+'</span></div>'+
+      '<div class="muted" style="margin:0 0 8px">'+(b.is_set
+        ? (b.username?('التذاكر بتروح على البوت @'+esc(b.username)):'التذاكر بتروح على بوت الدعم')
+        : 'لسه مفيش توكن — تذاكر الدعم بتروح على بوت الموقع لحد ما تحفظ توكن.')+'</div>'+
+      '<label for="supBotTok">توكن بوت الدعم (من BotFather)</label>'+
+      '<input class="i" id="supBotTok" type="password" dir="ltr" autocomplete="off" placeholder="123456789:AA...">'+
+      '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">'+
+      '<button class="btn primary sm" data-supbot="save">حفظ التوكن</button>'+
+      '<button class="btn soft sm" data-supbot="test">جرّب البوت</button>'+
+      (b.is_set?'<button class="btn soft sm" data-supbot="clear">إلغاء التوكن</button>':'')+
+      '</div><p class="muted" style="margin:8px 2px 0">التوكن بيتحفظ على السيرفر ومش بيرجع للشاشة تاني. لو البوت جديد: افتحه في تيليجرام وابعت له /start، وبعدين دوس «جرّب البوت».</p></div>';
+    return h;
+  }
+
+  function supBotAction(act){
+    var el=$('supBotTok');
+    var tok=el?String(el.value||'').trim():'';
+    if(act==='clear'){
+      if(!confirm('تشيل توكن بوت الدعم وترجع التذاكر على بوت الموقع؟')) return;
+      rpc('api_admin_support_bot_save',{p_token:state.token,p_bot_token:''})
+        .then(function(){ toast('اتشال التوكن'); supLoad(); })
+        .catch(function(e){ toast(e.message||'مش قادر'); });
+      return;
+    }
+    if(act==='save'){
+      if(!tok){ toast('انسخ توكن البوت الأول'); return; }
+      rpc('api_admin_support_bot_save',{p_token:state.token,p_bot_token:tok})
+        .then(function(r){ toast('اتحفظ'+(r&&r.username?(' — @'+r.username):'')); supLoad(); })
+        .catch(function(e){ toast(e.message||'مش قادر أحفظ'); });
+      return;
+    }
+    if(act==='test'){
+      rpc('api_admin_support_bot_test',{p_token:state.token})
+        .then(function(r){ toast((r&&r.ok)?'اتبعتت رسالة تجربة على البوت':((r&&r.error)||'مش قادر أبعت')); supLoad(); })
+        .catch(function(e){ toast(e.message||'مش قادر'); });
+    }
   }
 
   function supTel(p){ return String(p||'').replace(/[^0-9+]/g,''); }
@@ -4674,6 +4722,7 @@
   function supRender(){
     var rows=supState.rows||[], c=supState.counts||{};
     var h='<div class="dhead"><h2>الدعم</h2><span class="dt">'+num(rows.length)+' تذكرة</span></div>';
+    h+=supBotCard();
     h+='<div class="obar" style="margin-bottom:10px">'+
        '<button class="otab'+(supState.filter==='all'?' on':'')+'" data-supf="all">الكل <span class="on">'+num(c.all)+'</span></button>'+
        '<button class="otab'+(supState.filter==='new'?' on':'')+'" data-supf="new">جديدة <span class="on">'+num(c['new'])+'</span></button>'+
@@ -4710,12 +4759,53 @@
 
   if($('vSupport')){
     $('vSupport').addEventListener('click',function(ev){
+      var bt=ev.target.closest('[data-supbot]');
+      if(bt){ supBotAction(bt.getAttribute('data-supbot')); return; }
       var f=ev.target.closest('[data-supf]');
       if(f){ supState.filter=f.getAttribute('data-supf'); supLoad(); return; }
       var b=ev.target.closest('[data-supst]');
       if(b){ supSetStatus(b.getAttribute('data-supid'), b.getAttribute('data-supst')); return; }
     });
   }
+
+  /* ---------- حذف نهائي ---------- */
+  function adminDelConfirm(entity, id, label){
+    dirModal('<h3>حذف نهائي</h3>'+
+      '<p class="sub">'+esc(label||'')+'</p>'+
+      '<p style="color:#B43636;font-weight:800;font-size:13px;margin:6px 0 2px">مش هينفع ترجع — الحذف نهائي ومفيش استرجاع.</p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="delGo" style="background:#B43636">احذف نهائي</button></div>');
+    $('delGo').addEventListener('click',function(){
+      var b=$('delGo'); b.disabled=true; b.textContent='بيحذف…';
+      rpc('api_admin_delete',{p_token:state.token,p_entity:entity,p_id:String(id)})
+        .then(function(r){
+          dirClose();
+          toast(r&&r.orders_deleted?('اتحذف المحل و'+num(r.orders_deleted)+' طلب'):'اتحذف نهائي');
+          if(entity==='shop'){ loadShops(); }
+          else if(entity==='order'){ loadOrders(); }
+          else if(entity==='notification'){ loadNotifList(); }
+          else if(entity==='coupon'){ loadCoupons(); }
+          else if(entity==='offer'){ loadOffers(); }
+          else if(entity==='dir_entry'){ dirLoad(); }
+          loadHome();
+        })
+        .catch(function(e){ b.disabled=false; b.textContent='احذف نهائي'; toast(e.message||'مش قادر أحذف'); });
+    });
+  }
+  var DEL_LABEL={shop:'المحل ده هيتشال بكل اللي تحته: منتجاته، عروضه، تقييماته، طلباته، وحساب الدخول بتاعه.',
+    order:'الطلب ده هيتشال من كل الشاشات والتقارير.',
+    notification:'الإشعار ده هيتشال من قايمة الإشعارات.',
+    coupon:'الكوبون ده هيقف عن الشغل ويتشال خالص.',
+    offer:'العرض ده هيتشال خالص.',
+    dir_entry:'الرقم ده هيتشال من الدليل خالص.'};
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-adel2]'); if(!b) return;
+    var ent=b.getAttribute('data-adel2'), id=b.getAttribute('data-aid');
+    var row=b.closest('.shop')||b.closest('tr');
+    var nm='';
+    if(row){ var n=row.querySelector('.nm'); nm=n?n.textContent:''; }
+    adminDelConfirm(ent, id, (nm?nm+' — ':'')+(DEL_LABEL[ent]||''));
+  });
 
   /* ---------- hash routing (mobile back button) ---------- */
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
